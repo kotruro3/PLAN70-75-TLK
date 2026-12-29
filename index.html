@@ -1,0 +1,2727 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบจัดการแผนพัฒนาท้องถิ่น (แบบ ผ. ๐๒) — อบต.ท่าลาดขาว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8f9fb;
+      --border: #e2e6ec;
+      --border-strong: #cbd2dc;
+      --ink: #1a1d21;
+      --ink-secondary: #374151;
+      --muted: #647084;
+      --brand: #44546A;
+      --brand-hover: #354254;
+      --brand-soft: #eef2f6;
+      --brand-ink: #ffffff;
+      --crimson: #C00000;
+      --crimson-hover: #990000;
+      --crimson-soft: #fef2f2;
+      --accent: #4472C4;
+      --success: #70AD47;
+      --warning: #ED7D31;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.14), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      --font-heading: "Leelawadee", "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Sarabun", "TH SarabunIT๙", "Leelawadee", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand-title, .modal-title {
+      font-family: var(--font-heading);
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-bottom: 4px solid var(--crimson);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-hover);
+    }
+
+    .btn-header {
+      background: #ffffff;
+      color: var(--crimson);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-header:hover {
+      background: #f8fafc;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger {
+      background: var(--crimson);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover {
+      background: var(--crimson-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--crimson);
+    }
+
+    .btn-ghost-danger:hover {
+      background: var(--crimson-soft);
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--brand);
+    }
+
+    .summary-card.crimson {
+      border-left-color: var(--crimson);
+    }
+
+    .summary-card.accent {
+      border-left-color: var(--accent);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Card & Toolbar */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .toolbar {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .toolbar-row {
+        grid-template-columns: 2fr 1.2fr 1.2fr 1fr 1fr;
+      }
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(68, 114, 196, 0.15);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .search-box .input {
+      padding-left: 36px;
+    }
+
+    .toolbar-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .village-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .village-bar-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .village-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .village-pill {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .village-pill:hover {
+      background: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .village-pill.active {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+
+    .village-pill:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .result-count strong {
+      color: var(--ink);
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 960px;
+    }
+
+    thead {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    th.sortable {
+      cursor: pointer;
+    }
+
+    th.sortable:hover {
+      color: var(--crimson);
+      background: #f1f5f9;
+    }
+
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sort-indicator {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    th.sorted-asc .sort-indicator,
+    th.sorted-desc .sort-indicator {
+      color: var(--crimson);
+    }
+
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      vertical-align: middle;
+      color: var(--ink);
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .project-title-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: var(--brand);
+      cursor: pointer;
+      text-align: left;
+      display: block;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .project-title-btn:hover {
+      color: var(--crimson);
+      text-decoration: underline;
+    }
+
+    .project-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .actions-cell {
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Status & Strategy Badges */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-proposed { background: #f1f5f9; color: #475569; }
+    .status-planned { background: #eef2f6; color: #44546A; }
+    .status-approved { background: #eff6ff; color: #1d4ed8; }
+    .status-progress { background: #fff7ed; color: #c2410c; }
+    .status-completed { background: #ecfdf5; color: #047857; }
+
+    .yut-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .yut-1 { background: #eef2ff; color: #3730a3; }
+    .yut-5 { background: #fef2f2; color: #991b1b; }
+
+    /* Empty State */
+    .empty-state {
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .modal-sm {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #f1f5f9;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Form Layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 580px) {
+      .form-grid-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+
+    .req { color: var(--crimson); }
+
+    .error-msg {
+      font-size: 12.5px;
+      color: var(--crimson);
+      margin-top: 4px;
+      display: none;
+    }
+
+    .has-error .input,
+    .has-error .select {
+      border-color: var(--crimson);
+    }
+
+    .has-error .error-msg {
+      display: block;
+    }
+
+    /* Detail View */
+    .detail-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 540px) {
+      .detail-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    .detail-item-full { grid-column: 1 / -1; }
+
+    .detail-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .detail-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .budget-5yr-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .budget-5yr-table th,
+    .budget-5yr-table td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .budget-5yr-table th {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 10px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+      background: rgba(68, 84, 106, 0.06);
+    }
+
+    .nav-tab.active {
+      color: var(--crimson);
+      border-bottom-color: var(--crimson);
+      background: var(--surface);
+    }
+
+    .tab-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .nav-tab.active .tab-badge {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    /* Engineering Map Workspace */
+    .map-workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 960px) {
+      .map-workspace {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .map-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 760px;
+    }
+
+    .map-sidebar-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-project-list {
+      overflow-y: auto;
+      flex: 1;
+      max-height: 600px;
+    }
+
+    .map-proj-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      cursor: pointer;
+      font: inherit;
+      transition: background-color 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .map-proj-item:hover {
+      background: #f8fafc;
+    }
+
+    .map-proj-item.active {
+      background: var(--brand-soft);
+      border-left: 4px solid var(--crimson);
+      padding-left: 12px;
+    }
+
+    .map-proj-title {
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.4;
+    }
+
+    .map-proj-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .coord-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .coord-status.pinned {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .coord-status.unpinned {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .map-main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .map-controls-bar {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .map-selected-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .map-selected-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--brand);
+      margin: 0;
+    }
+
+    .pin-mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pin-mode-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pin-mode-btn.active-start {
+      background: #ecfdf5;
+      border-color: #15803d;
+      color: #15803d;
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.16);
+    }
+
+    .pin-mode-btn.active-finish {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(192, 0, 0, 0.16);
+    }
+
+    .coord-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 680px) {
+      .coord-inputs-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .coord-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+    }
+
+    .coord-box.start-box {
+      border-left: 4px solid #15803d;
+    }
+
+    .coord-box.finish-box {
+      border-left: 4px solid var(--crimson);
+    }
+
+    .coord-box-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .coord-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .coord-pair .input {
+      padding: 6px 8px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #leafletMap {
+      width: 100%;
+      height: 460px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .map-footer-bar {
+      padding: 10px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .map-fallback {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface-subtle);
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-icon" aria-hidden="true">
+          <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAAAmCAYAAABAvVyFAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIwSURBVGhD7ZfNjcMgEEYpIKeUwyml5EQbboFqkPaUErYAimG/gcHGXv+uPYm0michBzzG+HkAxzwej9R1nZYLyvP5TPf7/du00AnlGl6vlwqWRAULo4KFUcHCqGBhVLAwKlgYFSyMChZGBQujgoVRwcLICw4uWWOSsS4FbiqE5KxNjhr3xCwQvE0YcrJNUIwhhRi5dpSYvKWxePw6z0nBEICHG55tWi+DdT4k7yDBt0OusXtiuDolerwYl3zwiLOpXhrQj1l7K1vkfof+ziAsmMZKGRjzQy/J2xMzCwsOyFjXZP+lgmk2BJoRw+8j3sUFZzAwytJVeXtiprAIyv7RVRuCIy1JeRmwOKI4XwRWqmDMDFq6rOMlDG35upW+p7xHMC8V6/L2xEwYZRpmAFtaE0yzxeSs5wbQt3G9f3GutHsER+/wIumItgPr8z8RTNeWbKTYZcFz9yDKffr2VjBkehzruY8IxiV4OLppU8e0GwYhK5hE5K8Iqmch1wj2yNq8fKD/2t0HBJepRVnjsAEMdZ66TM4q2oiQbZEKBk9r2tGYEVkEvdBhepfp3gou8mq9nEef/RpBmyu1DX2UfkkqxoBnyksEjynHvk9wGXDeKPim9F3a1nvyTk8yasEDTM3tiWlhwXNZvySY6Dc5vs+vTY6uGY1jXNpv7i1OC1bWUcHCqGBhVLAwKlgYFSyMChZGBQujgoVRwcKoYGFmBYPZ/+Ba/lZut9sXjoqiKNsY8wNu+Clu2uKNnQAAAABJRU5ErkJggg==" alt="อบต.ท่าลาดขาว" style="width: 34px; height: 34px; object-fit: contain;">
+        </div>
+        <div>
+          <h1 class="brand-title">ระบบจัดการแผนพัฒนาท้องถิ่น (แบบ ผ. ๐๒)</h1>
+          <p class="brand-subtitle">องค์การบริหารส่วนตำบลท่าลาดขาว อำเภอโชคชัย จังหวัดนครราชสีมา — แผนพัฒนาท้องถิ่น ฉบับที่ 3 (พ.ศ. 2571–2575)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnAddNew" class="btn btn-header">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          เพิ่มโครงการใหม่
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="nav-tabs" aria-label="มุมมองหลัก">
+      <button type="button" class="nav-tab active" id="btnTabTable" data-tab="table">
+        บัญชีโครงการ (แบบ ผ. ๐๒)
+        <span class="tab-badge" id="badgeTotalCount">0</span>
+      </button>
+      <button type="button" class="nav-tab" id="btnTabMap" data-tab="map">
+        แผนที่พิกัดงานก่อสร้าง (กองช่าง) — START / FINISH
+        <span class="tab-badge" id="badgeEngCount">0</span>
+      </button>
+    </nav>
+
+    <div id="tabTable">
+    <section class="summary-grid" aria-label="สรุปภาพรวมแผนพัฒนา">
+      <div class="summary-card">
+        <div class="summary-label">จำนวนโครงการที่แสดง</div>
+        <div class="summary-value" id="statCount">0 โครงการ</div>
+        <div class="summary-sub" id="statCountSub">จากทั้งหมด 0 โครงการ</div>
+      </div>
+      <div class="summary-card crimson">
+        <div class="summary-label">งบประมาณรวม 5 ปี (ที่แสดง)</div>
+        <div class="summary-value" id="statBudget">0.00 บาท</div>
+        <div class="summary-sub">รวมงบประมาณรายปีตามแบบ ผ. ๐๒</div>
+      </div>
+      <div class="summary-card accent">
+        <div class="summary-label">โครงสร้างพื้นฐาน / ด้านอื่นๆ</div>
+        <div class="summary-value" id="statSplit">0 / 0</div>
+        <div class="summary-sub">ครอบคลุม 7 ประเด็นการพัฒนา</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="ตารางบัญชีโครงการพัฒนา แบบ ผ. ๐๒">
+      <div class="toolbar">
+        <div class="village-bar" id="villageBar" role="group" aria-label="เลือกดูข้อมูลรายหมู่บ้าน (รวมทุกแผนงาน)">
+          <span class="village-bar-label">ดูรายหมู่บ้าน (รวมทุกแผนงาน):</span>
+          <div class="village-pills" id="villagePills">
+            <button type="button" class="village-pill active" data-moo="">ทั้งหมด</button>
+            <button type="button" class="village-pill" data-moo="1">หมู่ที่ 1</button>
+            <button type="button" class="village-pill" data-moo="2">หมู่ที่ 2</button>
+            <button type="button" class="village-pill" data-moo="3">หมู่ที่ 3</button>
+            <button type="button" class="village-pill" data-moo="4">หมู่ที่ 4</button>
+            <button type="button" class="village-pill" data-moo="5">หมู่ที่ 5</button>
+            <button type="button" class="village-pill" data-moo="6">หมู่ที่ 6</button>
+            <button type="button" class="village-pill" data-moo="7">หมู่ที่ 7</button>
+            <button type="button" class="village-pill" data-moo="8">หมู่ที่ 8</button>
+            <button type="button" class="village-pill" data-moo="9">หมู่ที่ 9</button>
+            <button type="button" class="village-pill" data-moo="10">หมู่ที่ 10</button>
+            <button type="button" class="village-pill" data-moo="11">หมู่ที่ 11</button>
+          </div>
+        </div>
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" class="input" placeholder="ค้นหาชื่อโครงการ, หมู่บ้าน, เป้าหมาย, กลยุทธ์..." aria-label="ค้นหาโครงการ">
+          </div>
+          <select id="filterYut" class="select" aria-label="กรองตามยุทธศาสตร์">
+            <option value="">ทุกยุทธศาสตร์</option>
+          </select>
+          <select id="filterMoo" class="select" aria-label="กรองตามหมู่ที่">
+            <option value="">ทุกหมู่บ้าน</option>
+          </select>
+          <select id="filterAgency" class="select" aria-label="กรองตามหน่วยงาน">
+            <option value="">ทุกหน่วยงาน</option>
+          </select>
+          <select id="filterStatus" class="select" aria-label="กรองตามสถานะ">
+            <option value="">ทุกสถานะ</option>
+            <option value="เสนอเข้าแผน">เสนอเข้าแผน</option>
+            <option value="บรรจุในแผนพัฒนา">บรรจุในแผนพัฒนา</option>
+            <option value="อนุมัติงบประมาณ">อนุมัติงบประมาณ</option>
+            <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+            <option value="ดำเนินการแล้วเสร็จ">ดำเนินการแล้วเสร็จ</option>
+          </select>
+        </div>
+
+        <div class="toolbar-meta">
+          <div class="result-count" id="resultCount">แสดง <strong>0</strong> โครงการ</div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" id="btnClearFilters" class="btn btn-secondary btn-sm" style="display: none;">ล้างตัวกรอง</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tableContainer" class="table-wrap" style="display: none;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 56px;">ลำดับ</th>
+              <th class="sortable" data-sort="t">
+                <span class="th-inner">ชื่อโครงการ (แบบ ผ. ๐๒) <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th class="sortable" data-sort="yut">
+                <span class="th-inner">ยุทธศาสตร์ <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th class="sortable" data-sort="m">
+                <span class="th-inner">หมู่ที่ <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th class="sortable" data-sort="ag">
+                <span class="th-inner">หน่วยงาน <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th class="sortable num-col" data-sort="total">
+                <span class="th-inner" style="justify-content: flex-end;">งบประมาณรวม 5 ปี (บาท) <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th class="sortable" data-sort="st">
+                <span class="th-inner">สถานะ <span class="sort-indicator" aria-hidden="true">↕</span></span>
+              </th>
+              <th style="text-align: right;">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <h2 class="empty-title" id="emptyTitle">ไม่พบโครงการที่ตรงกับเงื่อนไข</h2>
+        <p class="empty-desc" id="emptyDesc">ลองปรับเปลี่ยนคำค้นหาหรือตัวกรองเพื่อดูโครงการอื่น ๆ</p>
+        <button type="button" id="btnEmptyAction" class="btn btn-primary">ล้างตัวกรองทั้งหมด</button>
+      </div>
+    </section>
+    </div>
+
+    <!-- Tab 2: Engineering Division Map & START/FINISH Coordinates -->
+    <div id="tabMap" style="display: none;">
+      <section class="map-workspace" aria-label="ระบบกำหนดพิกัดสถานที่ก่อสร้าง กองช่าง">
+        <aside class="map-sidebar">
+          <div class="map-sidebar-head">
+            <div style="font-weight: 700; font-size: 14.5px; color: var(--brand);">
+              รายการงานก่อสร้าง (กองช่าง)
+            </div>
+            <input type="search" id="mapSearchInput" class="input" placeholder="ค้นหาโครงการกองช่าง, หมู่ที่..." aria-label="ค้นหาโครงการกองช่าง">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <select id="mapFilterMoo" class="select" aria-label="กรองหมู่ที่บนแผนที่">
+                <option value="">ทุกหมู่บ้าน</option>
+                <option value="1">หมู่ที่ 1</option>
+                <option value="2">หมู่ที่ 2</option>
+                <option value="3">หมู่ที่ 3</option>
+                <option value="4">หมู่ที่ 4</option>
+                <option value="5">หมู่ที่ 5</option>
+                <option value="6">หมู่ที่ 6</option>
+                <option value="7">หมู่ที่ 7</option>
+                <option value="8">หมู่ที่ 8</option>
+                <option value="9">หมู่ที่ 9</option>
+                <option value="10">หมู่ที่ 10</option>
+                <option value="11">หมู่ที่ 11</option>
+              </select>
+              <select id="mapFilterPinned" class="select" aria-label="กรองสถานะพิกัด">
+                <option value="">ทุกสถานะพิกัด</option>
+                <option value="pinned">กำหนดพิกัดแล้ว</option>
+                <option value="unpinned">ยังไม่กำหนดพิกัด</option>
+              </select>
+            </div>
+            <div style="font-size: 12.5px; color: var(--muted);" id="mapListCount">แสดง 0 โครงการ</div>
+          </div>
+          <div class="map-project-list" id="mapProjectList"></div>
+        </aside>
+
+        <div class="map-main">
+          <div class="map-controls-bar">
+            <div class="map-selected-header">
+              <div>
+                <h2 class="map-selected-title" id="mapSelectedTitle">เลือกโครงการจากรายการด้านซ้ายเพื่อกำหนดพิกัด</h2>
+                <div style="font-size: 13px; color: var(--muted);" id="mapSelectedMeta">คลิกบนแผนที่ OpenStreetMap เพื่อปักหมุดจุดเริ่มต้น (START) และจุดสิ้นสุด (FINISH)</div>
+              </div>
+              <div class="pin-mode-group">
+                <button type="button" id="btnModeStart" class="pin-mode-btn active-start">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#15803d;display:inline-block;"></span>
+                  ปักหมุด START
+                </button>
+                <button type="button" id="btnModeFinish" class="pin-mode-btn">
+                  <span style="width:10px;height:10px;border-radius:50%;background:#C00000;display:inline-block;"></span>
+                  ปักหมุด FINISH
+                </button>
+                <button type="button" id="btnSaveCoords" class="btn btn-primary btn-sm">บันทึกพิกัด</button>
+              </div>
+            </div>
+
+            <div class="coord-inputs-grid">
+              <div class="coord-box start-box">
+                <div class="coord-box-title">
+                  <span style="color: #15803d;">จุดเริ่มต้น (START)</span>
+                  <button type="button" id="btnClearStart" class="btn btn-ghost btn-sm" style="padding: 2px 6px; font-size: 12px;">ล้าง</button>
+                </div>
+                <div class="coord-pair">
+                  <div>
+                    <label for="inputStartLat" class="detail-label">Latitude (ละติจูด)</label>
+                    <input type="number" id="inputStartLat" class="input" step="0.000001" placeholder="14.xxxxxx">
+                  </div>
+                  <div>
+                    <label for="inputStartLng" class="detail-label">Longitude (ลองจิจูด)</label>
+                    <input type="number" id="inputStartLng" class="input" step="0.000001" placeholder="102.xxxxxx">
+                  </div>
+                </div>
+              </div>
+
+              <div class="coord-box finish-box">
+                <div class="coord-box-title">
+                  <span style="color: var(--crimson);">จุดสิ้นสุด (FINISH)</span>
+                  <button type="button" id="btnClearFinish" class="btn btn-ghost btn-sm" style="padding: 2px 6px; font-size: 12px;">ล้าง</button>
+                </div>
+                <div class="coord-pair">
+                  <div>
+                    <label for="inputFinishLat" class="detail-label">Latitude (ละติจูด)</label>
+                    <input type="number" id="inputFinishLat" class="input" step="0.000001" placeholder="14.xxxxxx">
+                  </div>
+                  <div>
+                    <label for="inputFinishLng" class="detail-label">Longitude (ลองจิจูด)</label>
+                    <input type="number" id="inputFinishLng" class="input" step="0.000001" placeholder="102.xxxxxx">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="leafletMap">
+            <div class="map-fallback" id="mapFallback" style="display: none;">
+              ไม่สามารถโหลดแผนที่ OpenStreetMap ได้ในขณะนี้ (ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต) — คุณยังสามารถกรอกค่า Latitude / Longitude ของจุด START และ FINISH ด้านบนและบันทึกได้ตามปกติ
+            </div>
+          </div>
+
+          <div class="map-footer-bar">
+            <div id="mapDistanceInfo">ระยะทางแนวเส้นตรง (START → FINISH): <strong>-</strong></div>
+            <div style="color: var(--muted);">แผนที่ Open-Source: OpenStreetMap (Leaflet) • ลากหมุดบนแผนที่เพื่อปรับตำแหน่งได้</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Add / Edit Project -->
+  <div id="formModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="formModalTitle" class="modal-title">เพิ่มโครงการใหม่ (แบบ ผ. ๐๒)</h2>
+        <button type="button" class="modal-close" data-close="formModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="projectForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" id="fieldId">
+          <div class="form-grid">
+            <div id="wrapTitle">
+              <label for="fieldTitle" class="form-label">ชื่อโครงการ <span class="req">*</span></label>
+              <input type="text" id="fieldTitle" class="input" placeholder="เช่น โครงการก่อสร้างถนน คสล. ..." required>
+              <div class="error-msg">กรุณาระบุชื่อโครงการ</div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div id="wrapYut">
+                <label for="fieldYut" class="form-label">ยุทธศาสตร์ <span class="req">*</span></label>
+                <select id="fieldYut" class="select" required>
+                  <option value="ประเด็นที่ 1 ด้านโครงสร้างพื้นฐาน">ประเด็นที่ 1 ด้านโครงสร้างพื้นฐาน</option>
+                  <option value="ประเด็นที่ 2 ด้านการพัฒนาเศรษฐกิจ">ประเด็นที่ 2 ด้านการพัฒนาเศรษฐกิจ</option>
+                  <option value="ประเด็นที่ 3 ด้านการศึกษา ศาสนา วัฒนธรรม กีฬาฯ">ประเด็นที่ 3 ด้านการศึกษา ศาสนา วัฒนธรรม กีฬาฯ</option>
+                  <option value="ประเด็นที่ 4 ด้านสิ่งแวดล้อมฯ และการท่องเที่ยว">ประเด็นที่ 4 ด้านสิ่งแวดล้อมฯ และการท่องเที่ยว</option>
+                  <option value="ประเด็นที่ 5 ด้านการพัฒนาสังคม">ประเด็นที่ 5 ด้านการพัฒนาสังคม</option>
+                  <option value="ประเด็นที่ 6 ด้านสาธารณสุข">ประเด็นที่ 6 ด้านสาธารณสุข</option>
+                  <option value="ประเด็นที่ 7 ด้านการบริหารราชการที่ดี">ประเด็นที่ 7 ด้านการบริหารราชการที่ดี</option>
+                </select>
+              </div>
+              <div id="wrapMoo">
+                <label for="fieldMoo" class="form-label">หมู่ที่ <span class="req">*</span></label>
+                <input type="text" id="fieldMoo" class="input" placeholder="เช่น 1, 2 หรือ 1-11" required>
+                <div class="error-msg">กรุณาระบุหมู่ที่</div>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div>
+                <label for="fieldStrategy" class="form-label">กลยุทธ์</label>
+                <input type="text" id="fieldStrategy" class="input" placeholder="ระบุกลยุทธ์">
+              </div>
+              <div>
+                <label for="fieldPlan" class="form-label">แผนงาน</label>
+                <input type="text" id="fieldPlan" class="input" placeholder="เช่น แผนงานอุตสาหกรรมและการโยธา">
+              </div>
+            </div>
+
+            <div>
+              <label for="fieldObjective" class="form-label">วัตถุประสงค์</label>
+              <input type="text" id="fieldObjective" class="input" placeholder="เช่น เพื่อก่อสร้างถนนให้ได้มาตรฐาน">
+            </div>
+
+            <div>
+              <label for="fieldTarget" class="form-label">เป้าหมาย (ผลผลิตของโครงการ)</label>
+              <input type="text" id="fieldTarget" class="input" placeholder="เช่น ยาว 150.00 ม. กว้าง 4.00 ม. หนา 0.15 ม.">
+            </div>
+
+            <div>
+              <label class="form-label" id="budgetYearsLabel">งบประมาณรายปี (บาท)</label>
+              <div class="form-grid form-grid-5">
+                <div>
+                  <label for="fieldB0" class="detail-label" id="lblB0">ปีที่ 1</label>
+                  <input type="number" id="fieldB0" class="input" min="0" step="1" value="0">
+                </div>
+                <div>
+                  <label for="fieldB1" class="detail-label" id="lblB1">ปีที่ 2</label>
+                  <input type="number" id="fieldB1" class="input" min="0" step="1" value="0">
+                </div>
+                <div>
+                  <label for="fieldB2" class="detail-label" id="lblB2">ปีที่ 3</label>
+                  <input type="number" id="fieldB2" class="input" min="0" step="1" value="0">
+                </div>
+                <div>
+                  <label for="fieldB3" class="detail-label" id="lblB3">ปีที่ 4</label>
+                  <input type="number" id="fieldB3" class="input" min="0" step="1" value="0">
+                </div>
+                <div>
+                  <label for="fieldB4" class="detail-label" id="lblB4">ปีที่ 5</label>
+                  <input type="number" id="fieldB4" class="input" min="0" step="1" value="0">
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-2">
+              <div>
+                <label for="fieldAgency" class="form-label">หน่วยงานรับผิดชอบ</label>
+                <input type="text" id="fieldAgency" class="input" placeholder="เช่น กองช่าง / สำนักปลัด">
+              </div>
+              <div>
+                <label for="fieldStatus" class="form-label">สถานะโครงการ</label>
+                <select id="fieldStatus" class="select">
+                  <option value="เสนอเข้าแผน">เสนอเข้าแผน</option>
+                  <option value="บรรจุในแผนพัฒนา">บรรจุในแผนพัฒนา</option>
+                  <option value="อนุมัติงบประมาณ">อนุมัติงบประมาณ</option>
+                  <option value="กำลังดำเนินการ">กำลังดำเนินการ</option>
+                  <option value="ดำเนินการแล้วเสร็จ">ดำเนินการแล้วเสร็จ</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="fieldOutcome" class="form-label">ผลที่คาดว่าจะได้รับ</label>
+              <textarea id="fieldOutcome" class="textarea" placeholder="ระบุผลที่คาดว่าจะได้รับ..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="formModalBackdrop">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูล</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: View Project Details -->
+  <div id="detailModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detailModalTitle" class="modal-title">รายละเอียดโครงการ (แบบ ผ. ๐๒)</h2>
+        <button type="button" class="modal-close" data-close="detailModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost-danger" id="btnDetailDelete">ลบโครงการ</button>
+        <div style="flex: 1;"></div>
+        <button type="button" class="btn btn-secondary" data-close="detailModalBackdrop">ปิด</button>
+        <button type="button" class="btn btn-primary" id="btnDetailEdit">แก้ไขข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Delete Confirmation -->
+  <div id="deleteModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">ยืนยันการลบข้อมูล</h2>
+        <button type="button" class="modal-close" data-close="deleteModalBackdrop" aria-label="ปิดหน้าต่าง">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p style="margin: 0; color: var(--ink-secondary);">
+          คุณต้องการลบโครงการ <strong id="deleteProjectName" style="color: var(--ink);"></strong> ออกจากแผนพัฒนาท้องถิ่นใช่หรือไม่?
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="deleteModalBackdrop">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDelete">ลบโครงการ</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="app-data" type="application/json">{"strategies": [{"id": 0, "y": "ประเด็นที่ 1 ด้านโครงสร้างพื้นฐาน", "s": "ประเด็นการพัฒนา ด้านโครงสร้างพื้นฐาน", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 1, "y": "ประเด็นที่ 2 ด้านการพัฒนาเศรษฐกิจ", "s": "ประเด็นการพัฒนา ด้านการพัฒนาเศรษฐกิจ", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 2, "y": "ประเด็นที่ 3 ด้านการศึกษา ศาสนา วัฒนธรรม กีฬาฯ", "s": "ประเด็นการพัฒนา ด้านการพัฒนาการศึกษา ศาสนา วัฒนธรรม กีฬาและนันทนาการ", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 3, "y": "ประเด็นที่ 4 ด้านสิ่งแวดล้อมฯ และการท่องเที่ยว", "s": "ประเด็นการพัฒนา ด้านการพัฒนาสิ่งแวดล้อม ทรัพยากรธรรมชาติ และการท่องเที่ยว", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 4, "y": "ประเด็นที่ 5 ด้านการพัฒนาสังคม", "s": "ประเด็นการพัฒนา ด้านการพัฒนาสังคม", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 5, "y": "ประเด็นที่ 6 ด้านสาธารณสุข", "s": "ประเด็นการพัฒนาท้องถิ่น ด้านสาธารณสุข", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}, {"id": 6, "y": "ประเด็นที่ 7 ด้านการบริหารราชการที่ดี", "s": "ประเด็นการพัฒนา ด้านการบริหารราชการตามหลักการบริหารกิจการบ้านเมืองที่ดี", "p": "", "yrs": ["2571", "2572", "2573", "2574", "2575"]}], "agencies": ["กองช่าง", "สำนักปลัด", "กองการศึกษาฯ", "กองคลัง"], "rows": [[0, "ขุดลอกเหมืองคอนกรีต จากทางเข้าหมู่ที่ 1 บ้านนายสุข มนัสพรหม", "เพื่อสะดวกในการระบายน้ำ", "ขุดลอกเหมืองคอนกรีต จากทางเข้าหมู่ที่ 1 (หลวงพ่อขาว ถึงบ้านนายสุข มนัสพรหม", "1", [100000, 100000, 0, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำข้ามถนนลงเหมืองคอนกรีต 3 จุด", "เพื่อสะดวกในการระบายน้ำ", "วางท่อระบายน้ำข้ามถนนลงเหมืองคอนกรีต 3 จุดหน้าบ้านนายสงัดทางเข้าบ้านนางจรบ้านนางแห้ง", "1", [0, 100000, 100000, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงทางขึ้น- ลง พร้อมวางท่อระบายน้ำสายเลียบเหมืองด้านทิศตะวันตกเชื่อมถนนชลประทาน", "เพื่อระบายน้ำ", "ปรับปรุงทางขึ้น- ลง พร้อมวางท่อระบายน้ำสายเลียบเหมืองด้านทิศตะวันตกเชื่อมถนนชลประทาน หมู่ที่ 1", "1", [0, 0, 100000, 100000, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนเข้านาแยกเหมืองสายตะวันตกไปหนองปลาไหลโคตร", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 320 เมตร กว้าง 4 เมตร หนาเฉลี่ย 0.15 เมตร", "1", [0, 0, 0, 1152000, 1152000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนคอนกรีตจาก บ้านท่าลาดขาวหมู่ที่ 1 เชื่อมบ้านส่อง ตำบลดอน(ต่อเนื่อง)", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1,880 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "1", [0, 0, 0, 6768000, 6768000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขุดลอกหนองปลาไหลโคตร หมู่ที่ 1", "เพื่อกักเก็บน้ำ", "ขุดลอกหนองปลาไหลโคตร หมู่ที่ 1(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "1", [0, 100000, 100000, 0, 0], "มีน้ำทำการเกษตรมากยิ่งขึ้น", 1], [0, "ขยายท่อเมนประปา 2 นิ้ว รอบนอกหมู่บ้าน หมู่ที่ 1", "เพื่อให้มีน้ำใช้เพิ่มขึ้น", "ขยายท่อเมนประปา 2 นิ้ว รอบนอกหมู่บ้าน หมู่ที่ 1(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "1", [0, 0, 150000, 150000, 0], "มีน้ำสะอาดใช้ทั่วถึงมากยิ่งขึ้น", 0], [0, "ขยายถนน คสล. จากซอยบ้านนายประเสริฐ จัดกระโทกถึงทางเข้านาหนองแสง", "เพื่อชยายถนน", "ยาว 160 เมตร กว้าง 4 เมตร หนา 0.15 เมตร", "2", [786000, 786000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างรางระบายน้ำหน้าบ้านนางกาญจนา คิดรอบ ถึงหน้าบ้านนายจักรกฤษณ์ กรุยกระโทก", "เพื่อระบายน้ำ", "ยาว 90 เมตร ท่อขนาด 60 เซนติเมตร", "2", [432000, 432000, 0, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ปรับขนาดท่อระบายน้ำให้ใหญ่ขึ้น บ้านนางสำรวม ฝาผักแว่น", "เพื่อระบายน้ำ", "ปรับขนาดท่อเป็น 40 เซนติเมตร", "2", [0, 100000, 100000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกซอยบ้านนางเปลียว แจวกระโทก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 40 เมตร กว้าง 3 เมตรหนาเฉลี่ย 0.15 เมตร", "2", [0, 108000, 108000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกซอยบ้านนางสำลี ฝาผักแว่น", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 63 เมตร กว้าง 4 เมตร หนาเฉลี่ย 0.15 เมตร", "2", [0, 0, 226800, 226800, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกซอยบ้านนายสมาน ชดผักแว่น", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 72 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "2", [0, 0, 194400, 194400, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างรางระบายน้ำบ้านนายอุดม จีบกระโทก", "เพื่อระบายน้ำ", "ยาว 140 เมตร ท่อขนาด 40 เซนติเมตร", "2", [0, 0, 504000, 504000, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.ซอยบ้านนางศรีไพร และบ้านนายตุ่น", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 150 เมตร กว้าง 3.50 เมตร หนา 0.15 เมตร", "2", [0, 0, 0, 630000, 630000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.พร้อมรางระบายน้ำ ซอยบ้านนางยุพิน ปลิงกระโทก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 83 เมตร ท่อขนาด 40 เซนติเมตร", "2", [0, 0, 0, 298800, 298800], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขยายเขตประปาไปบ้านงิ้วหัวนา พร้อมเพิ่มขนาดท่อสายหลัก หมู่ที่ 2", "เพื่อให้มีน้ำใช้อย่างเพียงพอ", "ยาว 1650 เมตร ท่อ pvc ขนาด 80 มิลลิเมตร", "2", [300000, 300000, 0, 0, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ติดตั้งถังน้ำประปาหมู่บ้าน หมู่ที่ 1,2,3,10", "เพื่อสำรองน้ำเวลาไฟดับ", "ติดตั้งถังน้ำประปาหมู่บ้าน หมู่ที่ 1,2,3,10 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "2", [0, 0, 200000, 200000, 0], "มีน้ำใช้มากยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คศล.ซอยบ้านนายชม", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 120 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "2", [432000, 432000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล. เชื่อมเหมืองใหญ่", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 220 เมตร กว้าง 4.00 เมตร หนา 0.15 เมตร", "3", [1056000, 1056000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล. ซอยหลวงปู่จำเริญ 5", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 68 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "3", [0, 244800, 244800, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างรางระบายน้ำจากบ้านนางละหม้ายถึงเหมืองใส้ไก่", "เพื่อระบายน้ำ", "ยาว 86 เมตร ท่อขนาด 40 เซนติเมตร", "3", [0, 0, 0, 309600, 309600], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ขุดลอกคลองตะขบ หมู่ที่ 3", "เพื่อกักเก็บน้ำ", "ขุดลอกคลองตะขบ หมู่ที่ 3(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "3", [0, 0, 100000, 100000, 0], "มีน้ำทำการเกษตรเพิ่มมากขึ้น", 1], [0, "ขุดลอกเหมืองน้อย หมู่ที่ 3", "เพื่อกักเก็บน้ำ", "ขุดลอกเหมืองน้อย หมู่ที่ 3(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "3", [0, 0, 0, 100000, 100000], "มีน้ำทำการเกษตรเพิ่มมากขึ้น", 1], [0, "ขยายเขตไฟฟ้าบ้านนางหริ่ง หมู่ที่ 3", "เพื่อสะดวกในการสัญจร", "ยาว 170.00 ม.", "3", [50000, 50000, 0, 0, 0], "การสัญจรสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำจากบ้านนางแน่งน้อย ถึงบ้านนายเดช", "เพื่อระบายน้ำ", "ยาว 68 เมตร ท่อขนาด 30 พร้อมบ่อพักน้ำ", "4", [204000, 204000, 0, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงถนนลาดยางสายหลัก หมู่ที่ 4", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 350 เมตร กว้าง 4 เมตร หนา 0.04 เซนติเมตร", "4", [840000, 840000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำจากบ้านนางปราณี ถึงบ้านนายสมส่วน", "เพื่อระบายน้ำ", "ยาว 196 เมตร ท่อขนาด 40 พร้อมบ่อพักน้ำ", "4", [0, 705600, 705600, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงถนน คสล.ซอยสังวาลพัฒนา 3", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 65 เมตร ท่อขนาด 40 เซนติเมตร พร้อมบ่อพักน้ำ", "4", [0, 0, 234000, 234000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงถนน คสล.ซอยสังวาลพัฒนา 1", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 163 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "4", [0, 0, 0, 586800, 586800], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.จาก อบต.ถึง หมู่ที่ 11", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1,460 เมตร กว้าง 5 เมตร หนา 0.15 เมตร", "4", [0, 0, 0, 8760000, 8760000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงระบบประปาพร้อมวางท่อเชื่อมระหว่างสระประปาและบึงพระระหว่างสระ หมู่ที่ 4", "เพื่อปรับปรุงระบบประปาให้ได้มาตรฐาน", "ปรับปรุงระบบประปาพร้อมวางท่อเชื่อมระหว่างสระประปาและบึงพระระหว่างสระ หมู่ที่ 4(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "4", [3000000, 3000000, 0, 0, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ก่อสร้างระบบประปาขนาดใหญ่ หมู่ที่ 4,8,9,11", "เพื่อก่อสร้างระบบประปาให้ได้มาตรฐาน", "ก่อสร้างระบบประปาขนาดใหญ่ หมู่ที่ 4,8,9,11(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "4", [0, 0, 8000000, 8000000, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ก่อสร้างถนน คสล.พร้อมท่อระบายน้ำ และบ่อพักน้ำ ซอยพุทธรักษา 2/1", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 153 เมตร กว้าง 4 เมตร หนา 0.15 เมตร ท่อขนาด 40 เซนติเมตร", "5", [1285200, 1285200, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำพร้อมบ่อพักน้ำและปรับระดับผิวถนน ซอยพุทธรักษา 1 ถึงสระตาฉ่ำ", "เพื่อระบายน้ำ", "ยาว 490 เมตร กว้าง 3 เมตร กว้างเฉลี่ย 0.15 เมตร ท่อขนาด 40 เซนติเมตร", "5", [0, 5292000, 5292000, 0, 0], "การระบายน้ำและการคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก พุทธรักษา 2/2", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 150.00 ม. กว้าง 4.00 ม. หนาเฉลี่ย 0.15 ม.", "5", [0, 0, 540000, 540000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก ช่วงที่นานายเจริญ ถึงนานางไข่", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 549.00 ม. กว้าง 3.00 ม. หนาเฉลี่ย 0.15 ม.", "5", [0, 0, 0, 1482300, 1482300], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขุดหลอกเหมืองจากที่นานางผัน ถึงบ้านนางเทา หมู่ที่ 5", "เพื่อกักเก็บน้ำ", "ขุดหลอกเหมืองจากที่นานางผัน ถึงบ้านนางเทา หมู่ที่ 5(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "5", [0, 100000, 100000, 0, 0], "มีน้ำทำการเกษตรเพิ่มขึ้น", 1], [0, "ก่อสร้างระบบประปาแบบผิวดินขนาดใหญ่ หมู่ที่ 5", "เพื่อก่อสร้างระบบประปาให้ได้มาตรฐาน", "ก่อสร้างระบบประปาแบบผิวดินขนาดใหญ่ หมู่ที่ 5(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "5", [0, 8000000, 8000000, 0, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ขยายท่อระบายน้ำซอยพุทธรักษา 3 (ต่อเนื่อง)", "เพื่อระบายน้ำ", "ขยายท่อระบายน้ำซอยพุทธรักษา 3 (ต่อเนื่อง) (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "5", [0, 0, 0, 223200, 223200], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำซอยพุทธรักษา 1 (ต่อเนื่อง) พร้อมขยายถนน", "เพื่อระบายน้ำและการคมนาคม", "วางท่อระบายน้ำซอยพุทธรักษา 1 (ต่อเนื่อง) พร้อมขยายถนน(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "5", [0, 0, 0, 1070400, 1070400], "การระบายน้ำและการคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกนานายเภาถึงนานายบุญเลิศ", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "กว้าง 3.5 เมตร ยาว 1,025 เมตร", "5", [3228750, 3228750, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนลาดยางเหมืองชลประทานสาย 1 R", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "กว้าง 5 เมตร ยาว 4,000 เมตร", "5", [0, 0, 12000000, 12000000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนลาดยางเหมืองชลประทานสาย ท่าลาดขาว ถึงเขตดอนไพล", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "กว้าง 5 เมตร ยาว 4,000 เมตร", "5", [0, 0, 0, 12000000, 12000000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำ พร้อมบ่อพักน้ำ ซอย กสร.", "เพื่อระบายน้ำ", "ยาว 140 เมตร ท่อขนาด 40 เซนติเมตร", "6", [504000, 504000, 0, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนลาดยาง สี่แยกหน้าวัดบึงพระไปทางทิศตะวันออก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 520 เมตร กว้าง 6 เมตร หนา 0.04 เซนติเมตร", "6", [0, 1872000, 1872000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างประตูระบายน้ำจากอ่างน้ำบึงพระไปคลองหมันแตพร้อมขุดลอก", "เพื่อระบายน้ำ", "ประตูระบายน้ำจากอ่างน้ำบึงพระไปคลองหมันแตพร้อมขุดลอก (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "6", [0, 0, 200000, 200000, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก จากหนองกระโซไปคลองเขียว", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1,530 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "6", [0, 0, 0, 620100, 620100], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก จากโนนทันไปหนองกระโซ", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ก่อสร้างถนนหินคลุก จากโนนทันไปหนองกระโซ(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "6", [0, 0, 0, 2826000, 2826000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขุดลอกเหมืองขวางทุ่งหนองบัว หมู่ที่ 6", "เพื่อกักเก็บน้ำ", "ขุดลอกเหมืองขวางทุ่งหนองบัว หมู่ที่ 6(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "6", [0, 100000, 100000, 0, 0], "มีน้ำทำการเกษตรเพิ่มขึ้น", 1], [0, "ขุดหลอกเหมืองทางควาย จากหมู่ที่ 6 ถึงหมู่ที่ 10", "เพื่อกักเก็บน้ำ", "ขุดหลอกเหมืองทางควาย จากหมู่ที่ 5 หมู่ที่ 6 ถึงหมู่ที่ 10 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "6", [100000, 100000, 0, 0, 0], "มีน้ำทำการเกษตรเพิ่มขึ้น", 1], [0, "ก่อสร้างถนน คสล. พร้อมวางท่อระบายน้ำและบ่อพักน้ำ ซอย ปลาทู", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 85 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "6", [0, 0, 306000, 306000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ซ่อมแซมรางระบายน้ำ รอบหมู่บ้าน", "เพื่อระบายน้ำ", "ท่อ 40", "6", [0, 0, 1000000, 1000000, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกสายโคกน้ำแหว่งถึงบ้านงิ้วหัวนา", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1500 เมตร กว้าง 6 เมตร หนาเฉลี่ย 0.15 เมตร", "7", [0, 0, 8100000, 8100000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกสายคลองหมันแตพร้อมวางท่อ ตั้งแต่นานายสนั่น ปานกระโทก ถึง สุดสาย", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 845 เมตร กว้าง 2.50 เมตร หนาเฉลี่ย 0.15 เมตร", "7", [0, 0, 1901250, 1901250, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกพร้อมวางท่อระบายน้ำสายลานซุมฝั่งตะวันออกนานายทวี ชมดอน", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 650 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "7", [0, 1755000, 1755000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงทางวิ่งรถจักรยานรอบบึงพระ", "เพื่อปรับปรุงทางวิ่งรถจักรยานรอบบึงพระ", "ปรับปรุงทางวิ่งรถจักรยานรอบบึงพระ(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "7", [500000, 500000, 0, 0, 0], "ทางวิ่งจักรยานมีความมั่นคงแข็งแรงยิ่งขึ้น", 0], [0, "ขยายไหล่ทางจากหน้าวัดบึงพระถึงปากทางเข้าเมรุ", "เพื่อขยายไหล่ทาง", "ขยายไหล่ทางจากหน้าวัดบึงพระถึงปากทางเข้าเมรุ(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "7", [0, 0, 200000, 200000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกคลองเขียวตลอดสาย", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1,570 เมตร กว้าง 2 เมตร หนาเฉลี่ย 0.15 เมตร", "7", [0, 0, 0, 2826000, 2826000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.รอบสระโพธิ์", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 317 เมตร กว้าง 4 เมตร หนา 0.15 เมตร", "7", [0, 0, 0, 1521600, 1521600], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.คุ้มบ้านใหม่พัฒนา (ซอยต้นมะขามใหญ่) ตลอดสาย", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 282 เมตร กว้าง 4 เมตร หนา 0.15 เมตร", "8", [1353600, 1353600, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำ คุ้มบ้านใหม่พัฒนา หมู่ที่ 8", "เพื่อระบายน้ำ", "ยาว 153 เมตร ท่อขนาด 40 เซนติเมตร พร้อมบ่อพัก", "8", [550800, 550800, 0, 0, 0], "การรบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.บ้านนายจักรกฤษ กล้ากระโทกถึงบ้านนายแสงสี เชียรกระโทก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 615 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "8", [0, 2214000, 2214000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกบ้านนายสมบัติ ชุดกระโทก ตลอดสาย", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1100 เมตร กว้าง 2.50 เมตร หนาเฉลี่ย 0.15 เมตร", "8", [0, 2475000, 2475000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก ซอยอยู่สุข", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 70 เมตร กว้าง 4 เมตร หนาเฉลี่ย 0.15 เมตร", "8", [0, 0, 252000, 252000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงถนนลาดยาง สายหลักจากหมู่ที่ 6 ถึง หมู่ที่ 8", "เพื่อปรับปรุงถนนให้ได้มาตรฐาน", "ช่วงที่ 1 ยาว 1,000 เมตรกว้าง 6 เมตร หนา 0.04 เซนติเมตรช่วงที่ 2 ยาว 1,000 เมตร กว้าง 6 เมตร หนา 0.04 เซนติเมตร", "8", [0, 0, 0, 7200000, 7200000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขยายไหล่ทางถนนสายหลัก ถึงบ้านทุ่งหนองตลาด", "เพื่อขยายไหล่ ทาง", "ยาว 165 เมตร ข้างละ 1 เมตร หนาเฉลี่ย 0.15 เมตร", "8", [0, 0, 0, 369000, 369000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขุดลอกคลองอีกลมลำมูลพร้อมเสริมท่อ หมู่ที่ 8", "เพื่อกักเก็บน้ำ", "ขุดลอกคลองอีกลมลำมูลพร้อมเสริมท่อ หมู่ที่ 8 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "8", [0, 100000, 100000, 0, 0], "มีน้ำทำการเกษตรเพิ่มขึ้น", 1], [0, "ปรับปรุงระบบประปาหมู่บ้าน หมู่ที่ 8", "ปรับปรุงระบบประปาให้ได้มาตรฐาน", "ปรับปรุงระบบประปาหมู่บ้าน หมู่ที่ 8(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "8", [3000000, 3000000, 0, 0, 0], "มีน้ำสะอาดใช้อย่างเพียงพอ", 0], [0, "ขยายเขตไฟฟ้าพร้อมติดตั้งโคมไฟฟ้าส่องสว่างบ้านนายจักรกฤษ ตลอดสาย หมู่ที่ 8", "เพื่อสะดวกในการสัญจร", "ยาว 600.00 ม.", "8", [0, 0, 0, 400000, 400000], "การสัญจรสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก เลียบคลองชลประทานหมู่ที่ 8,9", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 4,700 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "9", [12690000, 12690000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก ซอยบล็อกคอนเวิร์ส ทุ่งหนองตะคุ", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 500 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "9", [0, 1350000, 1350000, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุง ประตู เปิด-ปิดน้ำ เหมืองหนองตะคุ", "เพื่อระบายน้ำ", "ปรับปรุง ประตู เปิด-ปิดน้ำ เหมืองหนองตะคุ ปรับปรุงระบบประปาหมู่บ้าน หมู่ที่ 8 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "9", [0, 0, 200000, 200000, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างสะพานคอนกรีต ท่าใหญ่", "เพื่อก่อสร้างสะพานให้ได้มาตรฐาน", "ยาว 100 เมตร กว้าง 4 เมตร", "9", [0, 0, 60000000, 60000000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก สายสระหนองตะคุ", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 1,000 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "9", [0, 0, 0, 2700000, 2700000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างลานอเนกประสงค์ท่าใหญ่", "เพื่อก่อสร้างลานอเนกประสงค์ท่าใหญ่", "ยาว 40 เมตร กว้าง 25 เมตร หนา 0.15 เมตร", "9", [0, 0, 1200000, 1200000, 0], "การจัดกิจกรรมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างระบบประปาขนาดใหญ่ หมู่ที่ 8-9", "เพื่อก่อสร้างระบบประปาให้ได้มาตรฐาน", "ก่อสร้างระบบประปาขนาดใหญ่ หมู่ที่ 8-9 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "9", [8000000, 8000000, 0, 0, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ปรับระดับผิวทาง ถนนคอนกรีต พร้อมวางท่อระบายน้ำ ซอยประสานมิตร 3", "เพื่อสะดวกในการคมนาคมและการระบายน้ำ", "กว้างเฉลี่ย 2.60 เมตร ยาว 90 เมตร", "10", [280800, 280800, 0, 0, 0], "การคมนาคมและการระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำ. ซอยประสานมิตร 1", "เพื่อระบายน้ำ", "วางท่อระบายน้ำ ขนาด 0.40 เมตร พร้อมบ่อพักน้ำ ยาว 200 เมตร", "10", [0, 720000, 720000, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำบริเวณสี่แยกชลประทานใต้บานประตูปิดน้ำ", "เพื่อระบายน้ำ", "วางท่อระบายน้ำบริเวณสี่แยกชลประทานใต้บานประตูปิดน้ำ(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "10", [1000000, 1000000, 0, 0, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างสะพานข้ามเหมืองชลประทาน (บริเวณหน้าบ้านนางจิดาภา)", "เพื่อก่อสร้างสะพานให้ได้มาตรฐาน", "ก่อสร้างสะพานข้ามเหมืองชลประทาน บริเวณหน้าบ้านนางจิดาภา(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "10", [0, 0, 1000000, 1000000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างลานอเนกประสงค์ คสล. หมู่ที่ 10", "เพื่อก่อสร้างลานอเนกประสงค์", "ก่อสร้างลานอเนกประสงค์ คสล. หมู่ที่ 10 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "10", [0, 0, 0, 500000, 500000], "การจัดกิจกรรมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงระบบประปา หมู่บ้าน หมู่ที่ 10", "เพื่อปรับปรุงระบบประปาให้ได้มาตรฐาน", "ปรับปรุงระบบประปา หมู่บ้าน หมู่ที่ 10(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "10", [1500000, 1500000, 0, 0, 0], "มีน้ำสะอาดใช้เพิ่มขึ้น", 0], [0, "ก่อสร้างถนน คสล.บ้านตาอ่อน ถึงบ้านนายกาญ สิงห์ช้างชัย", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 520 เมตร กว้าง 4 เมตร หนา 0.15 เมตร", "10", [0, 0, 0, 2496000, 2496000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.หน้าร้านค้ายายชิด ถึงบ้านนางปัทมา แก้วกล้า", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 125 เมตร กว้าง 4 เมตร หนา 0.15 เมตร", "10", [0, 0, 0, 600000, 600000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำพร้อมบ่อพักน้ำถนนสายหลักฝั่งทิศตะวันออกถึงคลองชลประทาน", "เพื่อระบายน้ำ", "ยาว 245 เมตร ท่อ 40", "10", [0, 0, 0, 882000, 882000], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุก ซอยบ้านนางสมนึก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 50 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "10", [135000, 135000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล. ซอยบ้านนางสมนึก", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 50 เมตร กว้าง 3 เมตร หนา 0.15 เมตร", "10", [0, 0, 0, 180000, 180000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ปรับปรุงฝาบ่อพักน้ำจากบ้านนายปราบถึงบ้านนายโทน", "เพื่อปรับปรุงฝาบ่อพักน้ำให้ได้มาตรฐาน", "ปรับปรุงฝาบ่อพักน้ำจากบ้านนายปราบถึงบ้านนายโทน", "11", [100000, 100000, 0, 0, 0], "ฝาบ่อพักน้ำได้มาตรฐานยิ่งขึ้น", 0], [0, "ก่อสร้างถนน คสล.จากสระบัวเชื่อมตำบลดอน", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 156 เมตร กว้าง 5 เมตร หนา 0.15 เมตร", "11", [936000, 936000, 0, 0, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "วางท่อระบายน้ำจากถนนสายหลักถึงบ้านครูปริญญา", "เพื่อระบายน้ำ", "ยาว 30 เมตร ท่อขนาด 40 เซนติเมตรพร้อมบ่อพัก", "11", [0, 0, 292800, 292800, 0], "การระบายน้ำสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกจากนานายประมาณ ถึงนานายไพรฑูล", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ก่อสร้างถนนหินคลุกจากนานายประมาณ ถึงนานายไพรฑูล", "11", [0, 0, 500000, 500000, 0], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนลาดยางจากบ้านนายวิชาญถึงบ้านนายวันชัย ซอย 5", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 122 เมตร กว้าง 4 เมตร หนา 0.04 เซนติเมตร", "11", [0, 0, 0, 292800, 292800], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ก่อสร้างถนนหินคลุกจากนานายพจ ถึงนานายสำเนา", "เพื่อก่อสร้างถนนให้ได้มาตรฐาน", "ยาว 350 เมตร กว้าง 3 เมตร หนาเฉลี่ย 0.15 เมตร", "11", [0, 0, 0, 945000, 945000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขุดลอกเหมืองดินจากสระบัวถึงวัดหนองแปลน หมู่ที่ 11", "เพื่อกักเก็บน้ำ", "ขุดลอกเหมืองดินจากสระบัวถึงวัดหนองแปลน หมู่ที่ 11 (ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "11", [100000, 100000, 0, 0, 0], "มีน้ำใช้อย่างเพียงพอ", 1], [0, "ก่อสร้างระบบประปาหมู่บ้าน หมู่ที่ 11", "เพื่อก่อสร้างระบบประปาให้ได้มาตรฐาน", "ก่อสร้างระบบประปาหมู่บ้าน หมู่ที่ 11(ตามแบบแปลนที่ อบต.ท่าลาดขาวกำหนด)", "11", [0, 8000000, 8000000, 0, 0], "มีน้ำสะอาดใช้มากยิ่งขึ้น", 0], [0, "ก่อสร้างโรงจอดรถ อบต.ท่าลาดขาว", "เพื่อก่อสร้างโรงจอดรถ", "ก่อสร้างโรงจอดรถ อบต.ท่าลาดขาว(ตามแบบที่ อบต.ท่าลาดขาวกำหนด)", "11", [0, 470000, 470000, 0, 0], "จอดรถได้มากยิ่งขึ้น", 0], [0, "ปรับปรุงอาคารสำนักงาน อบต.ท่าลาดขาว", "เพื่อปรับปรุงอาคารให้ได้มาตรฐาน", "ปรับปรุงอาคารสำนักงาน อบต.ท่าลาดขาว(ตามแบบที่ อบต.ท่าลาดขาวกำหนด)", "11", [200000, 200000, 200000, 200000, 200000], "การคมนาคมสะดวกยิ่งขึ้น", 0], [0, "ขยายเขตไฟฟ้าพร้อมไฟฟ้าส่องสว่างสาธารณะสายหลังวัดบึงพระ หมู่ที่ 7 ไปบ้านโคกกระสังข์ หมู่ที่ 4", "เพื่อสะดวกในการสัญจร", "ขยายเขตไฟฟ้าพร้อมไฟฟ้าส่องสว่างสาธารณะสายหลังวัดบึงพระ หมู่ที่ 7 ไปบ้านโคกกระสังข์ หมู่ที่ 4", "11", [800000, 0, 0, 0, 0], "การสัญจรสะดวกยิ่งขึ้น", 0], [0, "ขยายเขตไฟฟ้าพร้อมไฟฟ้าส่องสว่างสาธารณะสายบ้านบึงไทย หมู่ที่ 9 ไปบ้านหนองต้อ ตำบลครบุรี", "เพื่อสะดวกในการสัญจร", "ขยายเขตไฟฟ้าพร้อมไฟฟ้าส่องสว่างสาธารณะสายหลังวัดบึงพระ หมู่ที่ 7 ไปบ้านโคกกระสังข์ หมู่ที่ 4", "11", [800000, 0, 0, 0, 0], "การสัญจรสะดวกยิ่งขึ้น", 0], [1, "ฝึกอบรมและศึกษาดูงานเพื่อพัฒนากลุ่มสตรีและแม่บ้าน", "เพื่อฝึกอบรมและศึกษาดูงานเพื่อพัฒนากลุ่มสตรีและแม่บ้าน", "กลุ่มสตรีและแม่บ้าน ในตำบลท่าลาดขาว", "-", [200000, 200000, 200000, 200000, 200000], "กลุ่มสตรีและแม่บ้านตำบลท่าลาดขาวได้รับการพัฒนาเพิ่มขึ้น", 1], [1, "ส่งเสริมและสนับสนุนผู้ประกอบการและกลุ่มอาชีพ", "เพื่อพัฒนาศักยภาพในการผลิตสินค้าและเพิ่มรายได้", "ส่งเสริมและสนับสนุนผู้ประกอบการและกลุ่มอาชีพในตำบลท่าลาดขาว", "-", [300000, 300000, 300000, 300000, 300000], "ผู้ประกอบการและกลุ่มอาชีพมีรายได้เพิ่มขึ้น", 1], [1, "อบรมให้ความรู้กลุ่มเกษตรกร", "เพื่ออบรมให้ความรู้กลุ่มเกษตรกร ต.ท่าลาดขาว", "กลุ่มเกษตรกรในตำบลท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เกษตรกรมีความรู้เพิ่มขึ้น", 1], [1, "จัดซื้อเครื่องตัดหญ้าแบบนั่งขับ", "เพื่อใช้ตัดหญ้า", "เครื่องตัดหญ้าแบบนั่งขับ เครื่องยนต์ 50 แรงม้า ใบมีมีดสามารถปรับระดับได้ มีใบดันหน้า ล้อยางแบบเรียบ", "-", [500000, 500000, 500000, 500000, 500000], "การทำงานสะดวก รวดเร็วยิ่งขึ้น", 1], [1, "เศรษฐกิจพอเพียง", "เพื่อส่งเสริมให้ประชาชนมีความรู้ความเข้าใจและนำหลักปรัชญาเศรษฐกิจพอเพียงมาประยุกต์ใช้ในการดำเนินชีวิตประจำวัน เพื่อลดรายจ่ายสร้างรายได้พึ่งพาตนเองได้", "เกษตรกร ต.ท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เกษตรกรมีความเป็นอยู่ที่ดีขึ้น", 1], [1, "ช่วยเหลือประชาชนตามอำนาจหน้าที่ กรณีช่วยเหลือเกษตรกรผู้มีรายได้น้อย", "เพื่อช่วยเหลือเกษตรกรผู้มีรายได้น้อย", "เกษตรกรผู้มีรายได้น้อยในตำบลท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "เกษตรกรมีความเป็นอยู่ดียิ่งขี้น", 1], [2, "อุดหนุนโครงการเข้าค่ายคุณธรรม -จริยธรรม", "เพื่อส่งเสริมสนับสนุนพัฒนาการทางด้านการศึกษา", "เพื่ออุดหนุนโครงการเข้าค่ายคุณธรรม - จริยธรรม โรงเรียนในพื้นที่ตำบลท่าลาดขาว", "-", [15000, 15000, 15000, 15000, 15000], "เด็กได้รับโอกาสพัฒนาการทางการศึกษาเพิ่มขึ้น", 2], [2, "ส่งเสริมสุขภาพช่องปากและฟัน", "เพื่อส่งเสริมสุขภาพช่องปากและฟันแก่เด็กปฐมวัย", "เด็กเล็ก ศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เด็กเล็กมีสุขภาพปากและฟันดียิ่งขึ้น", 2], [2, "พัฒนาสื่อนวัตกรรมและเทคโนโลยีทางการศึกษา", "เพื่อพัฒนาสื่อและเทคโนโลยีให้กับเด็กเล็ก", "เด็กเล็ก ศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เด็กเล็กมีพัฒนาการดียิ่งขึ้น", 2], [2, "สนับสนุนค่าใช้จ่ายการบริหารสถานศึกษา (ค่าหนังสือเรียน ค่าอุปกรณ์การเรียน ค่าเครื่องแบบนักเรียน ค่ากิจกรรมพัฒนาผู้เรียนฯลฯ", "เพื่อสนับสุนับสนุนค่าใช้จ่ายการบริหารสถานศึกษา", "เพื่อสนับสนุนค่าใช้จ่ายการบริหารสถานศึกษา (ค่าหนังสือเรียนค่าอุปกรณ์การเรียน ค่าเครื่องแบบนักเรียนค่ากิจกรรมพัฒนา ผู้เรียนฯลฯ", "-", [110000, 110000, 110000, 110000, 110000], "เด็กเล็กมีพัฒนาการดียิ่งขึ้น", 2], [2, "โครงการสนับสนุนอาหารกลางวันศูนย์พัฒนาเด็กเล็กอบต.ท่าลาดขาว", "เพื่อส่งเสริมโภชนาการ", "สนับสนุนอาหารกลางวันศูนย์พัฒนาเด็กเล็กอบต.ท่าลาดขาว", "-", [350000, 350000, 350000, 350000, 350000], "เด็กมีโภชนาการดียิ่งขึ้น", 2], [2, "อาหารกลางวันโรงเรียนบ้านท่าลาดขาว โรงเรียนบ้านบึงพระ โรงเรียนบ้านบึงไทย", "เพื่อส่งเสริมโภชนาการ", "อุดหนุนอาหารกลางวัน ร.ร.บ้านบึงไทย เพื่อจ่ายเป็นค่าใช้จ่ายเป็นอาหารกลางวัน", "-", [1400000, 1400000, 1400000, 1400000, 1400000], "เด็กมีโภชนาการดียิ่งขึ้น", 2], [2, "อาหารเสริม (นม) ศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาวโรงเรียนบ้านท่าลาดขาว โรงเรียนบ้านบึงพระ โรงเรียนบ้านบึงไทย", "เพื่อส่งเสริมโภชนาการ", "เพื่อจ่ายเป็นค่าจัดซื้ออาหารเสริม (นม)ให้ศูนย์เด็กเล็ก อบต.ท่าลาดขาว โรงเรียนบ้านท่าลาดขาว โรงเรียนบ้านบึงพระ โรงเรียนบ้านบึงไทย", "-", [800000, 800000, 800000, 800000, 800000], "เด็กมีโภชนาการดียิ่งขึ้น", 2], [2, "ท้องถิ่นรักษ์การอ่าน", "เพื่อส่งเสริมการอ่านหนังสือ", "พื้นที่ตำบลท่าลาดขาว", "-", [20000, 20000, 20000, 20000, 20000], "มีแหล่งเรียนรู้เพิ่มขึ้น", 2], [2, "ส่งเสริมและพัฒนาการจัดทำแผนการศึกษา", "เพื่อจัดทำแผนการศึกษา", "ศูนย์เด็กเล็ก อบต.ท่าลาดขาว", "-", [10000, 10000, 10000, 10000, 10000], "เด็กมีพัฒนาการดียิ่งขึ้น", 2], [2, "ปฐมนิเทศและประชุมผู้ปกครอง", "เพื่อเสริมสร้างความเข้าใจร่วมกัน", "ศูนย์เด็กเล็ก อบต.ท่าลาดขาว", "-", [20000, 20000, 20000, 20000, 20000], "เสริมสร้างความเข้าใจร่วมกันดียิ่งขึ้น", 2], [2, "ประชุมคณะกรรมการบริหารศูนย์พัฒนาเด็กเล็ก", "เพื่อกำหนดแนวทางในการดำเนินงานร่วมกัน", "คณะกรรมการบริหารศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาว", "-", [10000, 10000, 10000, 10000, 10000], "การดำเนินงานดียิ่งขึ้น", 2], [2, "อบรมสัมมนาเชิงปฏิบัติการและศึกษาดูงานการจัดการศึกษา เพื่อพัฒนาผู้นำทางการศึกษา", "เพื่อเพิ่มศักยภาพผู้นำทางการศึกษา", "ผู้นำทางการศึกษาศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาว", "-", [100000, 100000, 100000, 100000, 100000], "ผู้นำทางการศึกษามีความรู้เพิ่มขึ้น", 2], [2, "ส่งเสริมพัฒนาการเจริญวัยศูนย์พัฒนาเด็กเล็ก อบต. ท่าลาดขาว", "เพื่อส่งเสริมพัฒนาการเด็ก", "ศูนย์พัฒนาเด็กเล็กอบต.ท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "เด็กมีพัฒนาการเจริญวัยดียิ่งขึ้น", 2], [2, "ส่งเสริมและพัฒนาผลิตสื่อการเรียนการสอน", "เพื่อพัฒนาเด็กเล็กฯ", "ศูนย์พัฒนาเด็กเล็กอบต.ท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เด็กมีพัฒนาการเจริญวัย", 2], [2, "ส่งเสริมและพัฒนาแหล่งเรียนรู้", "เพื่อพัฒนาแหล่งเรียนรู้", "ศูนย์พัฒนาเด็กเล็กอบต.ท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "เด็กมีพัฒนาการเจริญวัย", 2], [2, "ส่งเสริมและพัฒนาการเรียนรู้ตามอัธยาศัย", "เพื่อส่งเสริมและพัฒนาการเรียนรู้ตามอัธยาศัย", "พื้นที่ตำบลท่าลาดขาว", "-", [20000, 20000, 20000, 20000, 20000], "มีแหล่งเรียนรู้มากยิ่งขึ้น", 2], [2, "สานสัมพันธ์ศูนย์พัฒนาเด็กเล็ก", "เพื่อส่งเสริมพัฒนาการเด็ก", "ศูนย์พัฒนาเด็กเล็ก อบต.ท่าลาดขาว", "-", [40000, 40000, 40000, 40000, 40000], "เด็กมีพัฒนาการเจริญวัยดียิ่งขึ้น", 2], [2, "วิ่งคบไฟงานฉลองวันแห่งชัยชนะของท้าวสุรนารี", "เพื่อรำลึกถึงวีรกรรมท่านท้าวสุรนารี", "เข้าร่วมกิจกรรมวิ่งคบไฟงานฉลองวันแห่งชัยชนะของท้าวสุรนารี", "-", [30000, 30000, 30000, 30000, 30000], "ประชาชนร่วมรำลึกถึงวีรกรรมท่านท้าวสุรนารี", 2], [2, "ประเพณีสงกรานต์", "เพื่อส่งเสริมและอนุรักษ์วัฒนธรรมประเพณีสงกรานต์", "ประชาชนพื้นที่ตำบลท่าลาดขาวและใกล้เคียง", "-", [50000, 50000, 50000, 50000, 50000], "วัฒนธรรมท้องถิ่นไทยคงอยู่สืบไป", 2], [2, "ประเพณีลอยกระทง", "เพื่อส่งเสริมและอนุรักษ์วัฒนธรรมประเพณีลอยกระทง", "ประชาชนพื้นที่ตำบลท่าลาดขาวและใกล้เคียง", "-", [100000, 100000, 100000, 100000, 100000], "วัฒนธรรมท้องถิ่นไทยคงอยู่สืบไป", 2], [2, "สมโภชฉลองอนุสาวรีย์ท้าวสุรนารี", "เพื่อระลึกถึงวีรกรรมท่านท้าวสุรนารี", "เพื่อเป็นค่าใช้จ่ายในโครงการสมโภชฉลองอนุสาวรีย์ท้าวสุรนารี", "-", [40000, 40000, 40000, 40000, 40000], "ประชาชนร่วมรำรึกถึงวีรกรรมท่านท้าวสุรนารี", 2], [2, "ส่งเสริมศิลปะ วัฒนธรรมและศาสนา", "เพื่อส่งเสริมศิลปะ วัฒนธรรมและศาสนา", "วัดในพื้นที่ตำบลท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "ประชาชนได้รับการส่งเสริมศิลปะ วัฒนธรรมและศาสนามากยิ่งขึ้น", 2], [2, "ส่งเสริมและอนุรักษ์ภูมิปัญญาท้องถิ่นสู่การสร้างอาชีพอย่างยั่งยืน", "เพื่อส่งเสริมและอนุรักษ์ภูมิปัญญาท้องถิ่นสู่การสร้างอาชีพอย่างยั่งยืน", "หมู่ที่ 1-หมู่ที่ 11", "1-11", [30000, 30000, 30000, 30000, 30000], "ประชาชนได้รับการส่งเสริมและสร้างอาชีพมากยิ่งขึ้น", 2], [2, "โครงการวัดประชารัฐสร้างสุข", "เพื่อพัฒนาวัดตามแนวทาง 5 ส.ที่ทุกภาคส่วนมีส่วนร่วม", "วัดในพื้นที่ตำบลท่าลาดขาว", "-", [20000, 20000, 20000, 20000, 20000], "วัดในพื้นที่ได้รับการพัฒนายิ่งขึ้น", 2], [2, "ส่งเสริมการแข่งขันกีฬาชุมชนสัมพันธ์ตำบลท่าลาดขาว", "เพื่อส่งเสริมสุขภาพและเชื่อมความสามัคคี", "หมู่ที่ 1-หมู่ที่ 11", "1-11", [300000, 300000, 300000, 300000, 300000], "ประชาชนมีความรักความสามัคคีและร่างกายแข็งแรงยิ่งขึ้น", 2], [3, "อนุรักษ์พันธุกรรมพืชอันเนื่องมาจากพระราชดำริ", "เพื่ออนุรักษ์พันธุกรรมพืช", "พื้นที่ตำบลท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "ป้องกันไม่ให้พืชพรรณท้องถิ่นและพันธุ์พืชหายากสูญพันธุ์", 1], [3, "ปลูกป่าปล่อยปลาในบึงพระ", "เพื่ออนุรักษ์พันธุ์ปลาและป่าไม้", "บึงพระ ตำบลท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เพิ่มพื้นที่ป่าและจำนวนปลามากยิ่งขึ้น", 1], [3, "ท้องถิ่นอาสาปลูกป่าเฉลิมพระเกียรติ จิตอาสาสร้างป่า รักษ์น้ำ", "เพื่อเพิ่มพื้นที่ป่าและทรัพยากรธรรมชาติ", "พื้นที่ตำบลท่าลาดขาว", "-", [30000, 30000, 30000, 30000, 30000], "เพิ่มพื้นที่ป่าเฉลิมพระเกียรติฯ", 1], [3, "ปรับปรุงภูมิทัศน์แหล่งท่องเที่ยวบึงพระ", "เพื่อพัฒนาแหล่งท่องเที่ยว", "แหล่งท่องเที่ยวบึงพระ", "-", [100000, 100000, 100000, 100000, 100000], "แหล่งท่องเที่ยวได้รับการพัฒนายิ่งขึ้น", 1], [3, "ก่อสร้างทางวิ่งทางจักรยานบึงพระ บึงไทย", "- เพื่อออกกำลังกาย- เพื่อพัฒนาแหล่งท่องเที่ยว- เพื่อสะดวกในการปั่นจักรยานและปลอดภัย", "กว้างเฉลี่ย 4.50 เมตร ยาว 2,335 เมตร จำนวน 4 ช่วง", "-", [9500000, 9500000, 9500000, 9500000, 9500000], "-ประชาชนมีสุขภาพดียิ่งขึ้น- แหล่งท่องเที่ยวได้รับการพัฒนายิ่งขึ้น- สะดวกและปลอดภัยยิ่งขึ้น", 0], [3, "จัดซื้อรถบรรทุกขยะ", "เพื่อเก็บขยะ", "จัดซื้อรถบรรทุกขยะ ขนาด 6 ตัน 6 ล้อ ปริมาตรกระบอกสูบไม่ต่ำกว่า 6,000 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 170 กิโลวัตต์ แบบอัดท้าย", "-", [2562000, 2562000, 2562000, 2562000, 2562000], "เก็บขยะได้มากและสะดวกยิ่งขึ้น", 1], [4, "1 ท้องถิ่น 1 ชุมชนบำบัด (CBTX) ยั่งยืน", "เพื่อให้ชุมชนเข้ามามีส่วนร่วมในการบำบัดและฟื้นฟูผู้ติดยาเสพติดในพื้นที่ของตนเอง", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [50000, 50000, 50000, 50000, 50000], "ผู้ติดยาเสพติดในพื้นที่ลดลง", 1], [4, "ฝึกอบรมป้องกันและแก้ไขปัญหายาเสพติด", "เพื่อฝึกอบรมป้องกันและแก้ไขปัญหายาเสพติดในชุมชน", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [50000, 50000, 50000, 50000, 50000], "ผู้ติดยาเสพติดในพื้นที่ลดลง", 1], [4, "เบี้ยยังชีพผู้สูงอายุ", "เพื่อช่วยเหลือผู้สูงอายุ", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [8000000, 8000000, 8000000, 8000000, 8000000], "ผู้สูงอายุมีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "เบี้ยยังชีพผู้พิการ", "เพื่อช่วยเหลือผู้พิการ", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [1200000, 1200000, 1200000, 1200000, 1200000], "ผู้พิการมีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "เบี้ยยังชีพผู้ป่วยเอดส์", "เพื่อช่วยเหลือผู้ป่วยเอดส์", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [20000, 20000, 20000, 20000, 20000], "ผู้ป่วยเอดส์มีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "ส่งเสริมศักยภาพผู้พิการหรือผู้ดูแลผู้พิการ", "เพื่อส่งเสริมศักยภาพผู้พิการหรือผู้ดูแลผู้พิการ", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [30000, 30000, 30000, 30000, 30000], "ผู้พิการหรือผู้ดูแลผู้พิการมีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "ส่งเสริมศักยภาพผู้สูงอายุภายในตำบลท่าลาดขาว", "เพื่อส่งเสริมศักยภาพผู้สูงอายุ", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [50000, 50000, 50000, 50000, 50000], "ผู้สูงอายุมีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "ฝึกอบรมและศึกษาดูงานเพื่อพัฒนาศักยภาพผู้สูงอายุ", "เพื่อพัฒนาศักยภาพผู้สูงอายุ", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [100000, 100000, 100000, 100000, 100000], "ผู้สูงอายุมีคุณภาพชีวิตที่ดีขึ้น", 1], [4, "อบต.ท่าลาดขาวเคลื่อนที่", "เพื่อให้ประชาชนมีส่วนร่วมในการพัฒนาหมู่บ้าน/ตำบลและเชื่อมความสามัคคี", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [20000, 20000, 20000, 20000, 20000], "ประชาชนมีส่วนร่วมในการพัฒนามากขึ้น", 1], [4, "ช่วยเหลือประชาชนด้านการส่งเสริมและพัฒนาคุณภาพชีวิต", "เพื่อช่วยเหลือประชาชนด้านการส่งเสริมและพัฒนาคุณภาพชีวิต", "หมู่ที่ 1-หมู่ที่ 11 ต.ท่าลาดขาว", "1-11", [50000, 50000, 50000, 50000, 50000], "ประชาชนได้รับการช่วยเหลือมากขึ้น", 1], [4, "จัดซื้อรถพยาบาลฉุกเฉิน (แบบรถกระบะ)", "เพื่อช่วยเหลือประชาชน", "จัดซื้อรถพยาบาลฉุกเฉิน (แบบรถกระบะ) เครื่องยนต์ดีเซล 4 สูบ 2,400 ซีซี.อุปกรณ์การแพทย์", "-", [2000000, 2000000, 2000000, 2000000, 2000000], "ประชาชนได้รับการช่วยเหลือมากขึ้น", 1], [4, "จัดซื้อกล้องวงจรปิดพร้อมติดตั้ง (เพิ่มเติม) หมู่ที่ 1,2,3", "เพื่อป้องกันอาชญากรรม ใช้เป็นหลักฐาน และตรวจสอบความปลอดภัย", "บ้านท่าลาดขาว หมู่ที่ 1,2,3", "1", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "จัดซื้อกล้องวงจรปิดพร้อมติดตั้ง (เพิ่มเติม)หมู่ที่ 10 และหมู่ที่ 5", "เพื่อป้องกันอาชญากรรม ใช้เป็นหลักฐาน และตรวจสอบความปลอดภัย", "บ้านสระพระ หมู่ที่ 10บ้านบึงพระ หมู่ที่ 5", "5, 10", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "จัดซื้อกล้องวงจรปิดพร้อมติดตั้ง (เพิ่มเติม)หมู่ที่ 6, 7", "เพื่อป้องกันอาชญากรรม ใช้เป็นหลักฐาน และตรวจสอบความปลอดภัย", "หมู่ที่ 6,7 บ้านบึงพระ", "6", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "จัดซื้อกล้องวงจรปิดพร้อมติดตั้ง (เพิ่มเติม)หมู่ที่ 8, 9", "เพื่อป้องกันอาชญากรรม ใช้เป็นหลักฐาน และตรวจสอบความปลอดภัย", "หมู่ที่ 8,9 บ้านบึงไทย", "8", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "จัดซื้อกล้องวงจรปิดพร้อมติดตั้ง (เพิ่มเติม)หมู่ที่ 4, 11", "เพื่อป้องกันอาชญากรรม ใช้เป็นหลักฐาน และตรวจสอบความปลอดภัย", "หมู่ที่ 4 บ้านโคกกระสังข์หมู่ที่ 11 บ้านหนองแปลน", "4, 11", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "ติดตั้งป้านจราจร สัญญาณจราจร ในพื้นที่ตำบลท่าลาดขาว", "เพื่อสร้างความปลอดภัย และลดอุบัติเหตุ", "หมู่ที่ 1 ถึง หมู่ที่ 11 ตำบลท่าลาดขาว", "1, 11", [500000, 500000, 500000, 500000, 500000], "ประชาชนมีความปลอดภัยมากยิ่งขึ้น", 1], [4, "ช่วยเหลือประชาชนตามอำนาจหน้าที่ขององค์การบริหารส่วนตำบลท่าลาดขาว กรณีเยียวยาหรือฟื้นฟูหลังเกิดสาธารณภัย", "เพื่อช่วยเหลือประชาชนกรณีเยียวยาหรือฟื้นฟูหลังเกิดสาธารณภัย", "หมู่ที่ 1-หมู่ที่ 11 ตำบลท่าลาดขาว", "1-11", [100000, 100000, 100000, 100000, 100000], "ประชาชนได้รับการช่วยเหลือมากยิ่งขึ้น", 1], [4, "ป้องกันและลดอุบัติเหตุทางถนนในช่วงเทศกาลปีใหม่", "เพื่อลดจำนวนการเกิดอุบัติเหตุ ผู้บาดเจ็บ และผู้เสียชีวิต", "ผู้ใช้รถใช้ถนนในช่วงเทศกาลปีใหม่", "-", [30000, 30000, 30000, 30000, 30000], "อุบัติเหตุผู้บาดเจ็บ และผู้เสียชีวิตทางถนนลดน้อยลง", 1], [4, "ป้องกันและลดอุบัติเหตุทางถนนในช่วงเทศกาลสงกรานต์", "เพื่อลดจำนวนการเกิดอุบัติเหตุ ผู้บาดเจ็บ และผู้เสียชีวิต", "ผู้ใช้รถใช้ถนนในช่วงเทศกาลสงกรานต์", "-", [30000, 30000, 30000, 30000, 30000], "อุบัติเหตุผู้บาดเจ็บ และผู้เสียชีวิตทางถนนลดน้อยลง", 1], [4, "สมทบสวัสดิการชุมชนออมวันละบาท", "เพื่อสมทบสวัสดิการชุมชนออมวันละบาท", "เพื่อจ่ายเป็นเงินอุดหนุนสมทบสวัสดิการชุมชนออมวันละบาท", "-", [20000, 20000, 20000, 20000, 20000], "ประชาชนมีคุณภาพชีวิตที่ดีขึ้น", 1], [5, "อุดหนุนสำหรับการดำเนินงานตามแนวทางโครงการพระราชดำริด้าน สาธารณสุข", "เพื่ออุดหนุนคณะกรรมการหมู่บ้านเพื่อดำเนินโครงการพระราชดำริด้านสาธารณสุข", "อุดหนุนคณะกรรมการหมู่บ้านเพื่อดำเนินโครงการพระราชดำริด้าน สาธารณสุข จำนวน 11 หมู่บ้าน ดังนี้1.บ้านท่าลาดขาวหมู่ที่ 1 จำนวน 20,000 บาท2.บ้านท่าลาดขาวหมู่ที่ 2 จำนวน 20,000 บาท3.บ้านท่าลาดขาวหมู่ที่ 3 จำนวน 20,000 บาท4.บ้านโคกกระสงข์ หมู่ที่ 4 จำนวน 20,000 บาท5.บ้านบึงพระ หมู่ที่ 5 จำนวน 20,000 บาท6.บ้านบึงพระ หมู่ที่ 6 จำนวน 20,000 บาท7.บ้านบึงพระ หมู่ที่ 7 จำนวน 20,000 บาท8.บ้านบึงไทย หมู่ที่ 89.บ้านบึงไทย หมู่ที่ 9 จำนวน 20,000 บาท10.บ้านสระพระ หมู่ที่ 10 จำนวน 20,000 บาท11.บ้านหนองแปลน หมู่ที่ 11 จำนวน 20,000 บาท", "1-11", [220000, 220000, 220000, 220000, 220000], "ประชาชนมีสุขภาพดียิ่งขึ้น", 1], [5, "สัตว์ปลอดโรค คนปลอดภัย จากโรคพิษสุนัขบ้า", "เพื่อป้องกันโรคพิษสุนัขบ้า", "พื้นที่ตำบลท่าลาดขาว", "-", [60000, 60000, 60000, 60000, 60000], "ประชาชนปลอดภัยจากโรคพิษสุนัขบ้า", 1], [5, "รณรงค์ป้องกันและกำจัดยุงลายป้องกันไข้เลือดออก", "เพื่อป้องกันโรคไข้เลือดออก", "เพื่อเป็นรณรงค์ประชาสัมพันธ์ อบรมให้ความรู้ ประชาชนในพื้นที่ตำบลท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "โรคไข้เลือดออกลดลง", 1], [5, "รณรงค์ป้องกันและกำจัดโรคติดต่อตามฤดูกาล", "เพื่อรณรงค์ป้องกันและกำจัดโรคโรคติดต่อตามฤดูกาล", "เพื่อรณรงค์ ป้องกันและกำจัดโรคติดต่ออื่นๆ เช่น จัดอบรมให้ความรู้ ฯลฯ ประชาชนในพื้นที่ตำบลท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "โรคโรคติดต่อตามฤดูกาลลดลง", 1], [5, "บริหารจัดการขยะมูลฝอย”แยกก่อนทิ้ง”", "เพื่อรณรงค์และส่งเสริมการคัดแยกขยะ", "เพื่อจัดกิจกรรมรณรงค์ประชาสัมพันธ์ อบรมให้ความรู้ประชาชนในพื้นที่ตำบลท่าลาดขาว", "-", [60000, 60000, 60000, 60000, 60000], "ปริมาณขยะลดลง", 1], [6, "ศูนย์ปฏิบัติการร่วมในการช่วยเหลือประชาชนขององค์กรปกครองส่วนท้องถิ่นระดับอำเภอ อำเภอโชคชัย จังหวัดนครราชสีมา", "เพื่ออุดหนุนองค์กรปกครองส่วนท้องถิ่น", "เพื่ออุดหนุนองค์กรส่วนท้องถิ่นระดับอำเภอ อำเภอโชคชัย จังหวัดนครราชสีมา", "-", [11000, 11000, 11000, 11000, 11000], "การปฏิบัติงานสะดวกยิ่งขึ้น", 1], [6, "ค่าจ้างสถาบันหรือองค์กรที่น่าเชื่อถือทำการประเมินความพึงพอใจเกี่ยวกับการให้บริการขององค์การบริหารส่วนตำบลท่าลาดขาว", "เพื่อประเมินความพึงพอใจเกี่ยวกับการให้บริการของ อบต.ท่าลาดขาว", "เพื่อจ่ายเป็นค่าจ้างสถาบันหรือองค์กรที่น่าเชื่อถือทำการประเมินความพึงพอใจเกี่ยวกับการให้บริการ ของ อบต.ท่าลาดขาว", "-", [25000, 25000, 25000, 25000, 25000], "ได้รับข้อมูลความพึงพอใจของประชาชนเพิ่มขึ้น", 1], [6, "ค่าระวางที่ดินสาธารณประโยชน์", "เพื่อตรวจสอบแนวเขต", "เพื่อจ่ายเป็นค่าตรวจสอบแนวเขตพื้นที่ตำบลท่าลาดขาว", "-", [20000, 20000, 20000, 20000, 20000], "แนวเขตมีความถูกต้อง ชัดเจนยิ่งขึ้น", 1], [6, "ปรับปรุงข้อมูลแผนที่ภาษีและทะเบียนทรัพย์สิน", "เพื่อปรับปรุงข้อมูลแผนที่ภาษีและทะเบียนทรัพย์สิน", "ปรับปรุงข้อมูลแผนที่ภาษีและทะเบียนทรัพย์สินเพื่อรองรับ พรบ.ภาษีที่ดินและสิ่งก่อสร้าง พ.ศ. 2562 อบต.ท่าลาดขาว", "-", [100000, 100000, 100000, 100000, 100000], "พนักงาน/เจ้าหน้าที่สามารถใช้ระบบและโปรแกรมแผนที่ภาษีและทะเบียนทรัพย์สินได้ดียิ่งขึ้น", 3], [6, "อบรมคุณธรรมจริยธรรม", "เพื่อปลูกฝังจิตสำนึกที่ดี พัฒนาทัศนคติเชิงบวก และปรับเปลี่ยนพฤติกรรมของผู้เข้าร่วม เพื่อให้นำหลักธรรมไปประยุกต์ใช้ในการดำเนินชีวิต การทำงานร่วมกับผู้อื่นได้อย่างมีประสิทธิภาพ", "ผู้บริหาร พนักงานส่วนท้อง สมาชิกสภา อบต.ท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "ผู้บริหาร พนักงานส่วนท้อง สมาชิกสภา มีจิตสำนึกในการปฏิบัติงานเพิ่มขึ้น", 1], [6, "ออกหน่วยเคลื่อนที่ชำระภาษีที่ดินและสิ่งปลูกสร้างและค่าธรรมเนียมต่างๆ", "เพื่ออำนวยความสะดวกให้กับประชาชน", "ออกหน่วยเคลื่อนที่ชำระภาษีที่ดินและสิ่งปลูกสร้างและค่าธรรมเนียมต่างๆ จำนวน 11 หมู่บ้าน", "1-11", [5000, 5000, 5000, 5000, 5000], "ประชาชนได้รับความสะดวกยิ่งขึ้น", 3], [6, "จัดซื้อรถบรรทุก(ดีเซล)", "เพื่อสะดวกในการทำงาน", "ขนาด 1 ตัน ปริมาตรกระบอกสูบไม่ต่ำกว่า 2,400 ซีซี หรือกำลังเครื่องยนต์สูงสุดไม่ต่ำกว่า 110 กิโลวัตร ขับเคลื่อน 2 ล้อ แบบดับเบิ้ลแค๊บ", "-", [923000, 923000, 923000, 923000, 923000], "การทำงานสะดวกยิ่งขึ้น", 3], [6, "ค่าเลือกตั้งผู้บริหารท้องถิ่นสมาชิกสภาท้องถิ่น", "เพื่อสนับสนุนการเลือกตั้ง", "เพื่อจ่ายเป็นค่าใช้จ่ายในการจัดการเลือกตั้งผู้บริหารท้องถิ่น สมาชิกสภาท้องถิ่น ในพื้นที่ตำบลท่าลาดขาว", "-", [100000, 100000, 100000, 100000, 100000], "การเลือกตั้งมีประสิทธิภาพยิ่งขึ้น", 1], [6, "ฝึกอบรมคณะกรรมการประจำหน่วยเลือกตั้งและเจ้าหน้าที่รักษาความปลอดภัย", "เพื่อให้ความรู้แก่คณะกรรมการประจำหน่วยเลือกตั้งและเจ้าหน้าที่รักษาความปลอดภัย", "เพื่อเป็นค่าใช้จ่ายในโครงการฯในพื้นที่ตำบลท่าลาดขาว", "-", [50000, 50000, 50000, 50000, 50000], "คณะกรรมการประจำหน่วยเลือกตั้งและเจ้าหน้าที่รักษาความปลอดภัยมีความรู้ความสามารถในการจัดการเลือกตั้งมากยิ่งขึ้น", 1], [6, "ค่าเช่าพื้นที่เซิร์ฟเวอร์สำหรับเว๊ปไซต์หน่วยงาน อบต.ท่าลาดขาว", "เพื่อสะดวกในการทำงานและรายงานข้อมูลข่าวสาร", "เพื่อจ่ายเป็นค่าเช่าพื้นที่เซิร์ฟเวอร์สำหรับเว๊ปเว๊ปไซค์หน่วยงาน อบต.ท่าลาดขาว", "-", [25000, 25000, 25000, 25000, 25000], "ประชาชนได้รับข้อมูลข่าวสารเพิ่มมากขึ้นและการทำงานสะดวกยิ่งขึ้น", 1], [6, "พัฒนาศักยภาพและศึกษาดูงานผู้บริหาร สมาชิกสภาอบต.พนักงานส่วนตำบล และพนักงานจ้างทั่วไป", "เพื่อเพิ่มศักยภาพจัดผู้บริหาร สมาชิกสภาอบต.พนักงานส่วนตำบล และพนักงานจ้างทั่วไป", "ผู้บริหาร สมาชิกสภาอบต.พนักงานส่วนตำบล และพนักงานจ้างทั่วไป", "-", [150000, 150000, 150000, 150000, 150000], "ผู้บริหาร สมาชิกสภาอบต.พนักงานส่วนตำบลและ พนักงานจ้างทั่วไปมีศักยภาพยิ่งขึ้น", 1], [6, "พัฒนาศักยภาพและศึกษาดูงานผู้นำชุมชนตำบลท่าลาดขาว", "เพื่อเพิ่มศักยภาพผู้นำชุมชน", "ผู้นำชุมชน หมู่ที่ 1 - หมู่ที่ 11", "1-11", [150000, 150000, 150000, 150000, 150000], "ผู้นำชุมชน มีศักยภาพยิ่งขึ้น", 1]], "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAAAmCAYAAABAvVyFAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIwSURBVGhD7ZfNjcMgEEYpIKeUwyml5EQbboFqkPaUErYAimG/gcHGXv+uPYm0michBzzG+HkAxzwej9R1nZYLyvP5TPf7/du00AnlGl6vlwqWRAULo4KFUcHCqGBhVLAwKlgYFSyMChZGBQujgoVRwcLICw4uWWOSsS4FbiqE5KxNjhr3xCwQvE0YcrJNUIwhhRi5dpSYvKWxePw6z0nBEICHG55tWi+DdT4k7yDBt0OusXtiuDolerwYl3zwiLOpXhrQj1l7K1vkfof+ziAsmMZKGRjzQy/J2xMzCwsOyFjXZP+lgmk2BJoRw+8j3sUFZzAwytJVeXtiprAIyv7RVRuCIy1JeRmwOKI4XwRWqmDMDFq6rOMlDG35upW+p7xHMC8V6/L2xEwYZRpmAFtaE0yzxeSs5wbQt3G9f3GutHsER+/wIumItgPr8z8RTNeWbKTYZcFz9yDKffr2VjBkehzruY8IxiV4OLppU8e0GwYhK5hE5K8Iqmch1wj2yNq8fKD/2t0HBJepRVnjsAEMdZ66TM4q2oiQbZEKBk9r2tGYEVkEvdBhepfp3gou8mq9nEef/RpBmyu1DX2UfkkqxoBnyksEjynHvk9wGXDeKPim9F3a1nvyTk8yasEDTM3tiWlhwXNZvySY6Dc5vs+vTY6uGY1jXNpv7i1OC1bWUcHCqGBhVLAwKlgYFSyMChZGBQujgoVRwcKoYGFmBYPZ/+Ba/lZut9sXjoqiKNsY8wNu+Clu2uKNnQAAAABJRU5ErkJggg=="}</script>
+  <script>
+    (function () {
+      const STORAGE_KEY = 'obt_thalatkhao_p02_v2';
+      const embeddedRaw = JSON.parse(document.getElementById('app-data').textContent || '{}');
+      const strategies = Array.isArray(embeddedRaw.strategies) ? embeddedRaw.strategies : [];
+      const agencies = Array.isArray(embeddedRaw.agencies) ? embeddedRaw.agencies : [];
+
+      function expandProject(row, idx) {
+        if (Array.isArray(row)) {
+          const meta = strategies[row[0]] || {};
+          return {
+            id: 'p_' + (idx + 1),
+            t: row[1] || '',
+            o: row[2] || '',
+            tg: row[3] || '',
+            m: row[4] || '-',
+            b: Array.isArray(row[5]) ? row[5] : [0, 0, 0, 0, 0],
+            oc: row[6] || '',
+            ag: agencies[row[7]] || '',
+            st: 'บรรจุในแผนพัฒนา',
+            yut: meta.y || 'ประเด็นที่ 1 ด้านโครงสร้างพื้นฐาน',
+            strat: meta.s || '',
+            plan: meta.p || '',
+            yrs: meta.yrs || ['2571', '2572', '2573', '2574', '2575'],
+            coords: null
+          };
+        }
+        const meta = strategies[row.sid] || {};
+        return {
+          id: row.id,
+          t: row.t || '',
+          o: row.o || '',
+          tg: row.tg || '',
+          m: row.m || '-',
+          b: Array.isArray(row.b) ? row.b : [0, 0, 0, 0, 0],
+          oc: row.oc || '',
+          ag: row.ag || '',
+          st: row.st || 'บรรจุในแผนพัฒนา',
+          yut: row.yut || meta.y || 'ประเด็นที่ 1 ด้านโครงสร้างพื้นฐาน',
+          strat: row.strat || meta.s || '',
+          plan: row.plan || meta.p || '',
+          yrs: row.yrs || meta.yrs || ['2571', '2572', '2573', '2574', '2575'],
+          coords: row.coords || null
+        };
+      }
+
+      function loadProjects() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        const base = Array.isArray(embeddedRaw.rows)
+          ? embeddedRaw.rows
+          : (Array.isArray(embeddedRaw.projects) ? embeddedRaw.projects : []);
+        return base.map(expandProject);
+      }
+
+      function saveProjects() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+        } catch (e) {}
+      }
+
+      let projects = loadProjects();
+      let sortState = { key: 'yut', dir: 'asc' };
+      let activeDetailId = null;
+      let pendingDeleteId = null;
+
+      // DOM elements
+      const searchInput = document.getElementById('searchInput');
+      const filterYut = document.getElementById('filterYut');
+      const filterMoo = document.getElementById('filterMoo');
+      const filterAgency = document.getElementById('filterAgency');
+      const filterStatus = document.getElementById('filterStatus');
+      const btnClearFilters = document.getElementById('btnClearFilters');
+      const resultCount = document.getElementById('resultCount');
+      const tableContainer = document.getElementById('tableContainer');
+      const tableBody = document.getElementById('tableBody');
+      const emptyState = document.getElementById('emptyState');
+      const emptyTitle = document.getElementById('emptyTitle');
+      const emptyDesc = document.getElementById('emptyDesc');
+      const btnEmptyAction = document.getElementById('btnEmptyAction');
+
+      const statCount = document.getElementById('statCount');
+      const statCountSub = document.getElementById('statCountSub');
+      const statBudget = document.getElementById('statBudget');
+      const statSplit = document.getElementById('statSplit');
+
+      const formModalBackdrop = document.getElementById('formModalBackdrop');
+      const formModalTitle = document.getElementById('formModalTitle');
+      const projectForm = document.getElementById('projectForm');
+      const detailModalBackdrop = document.getElementById('detailModalBackdrop');
+      const detailModalBody = document.getElementById('detailModalBody');
+      const deleteModalBackdrop = document.getElementById('deleteModalBackdrop');
+      const deleteProjectName = document.getElementById('deleteProjectName');
+
+      function sumBudget(arr) {
+        return (arr || []).reduce((acc, v) => acc + (Number(v) || 0), 0);
+      }
+
+      function formatCurrency(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return '0.00';
+        return num.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getStatusClass(status) {
+        const found = statusFormats.find(s => s.name === status);
+        if (found && found.color) return found.color;
+        return 'st-navy';
+      }
+
+      function buildStatusOptionsHtml(selected) {
+        const hasSelected = statusFormats.some(s => s.name === selected);
+        let html = statusFormats.map(s =>
+          `<option value="${escapeHtml(s.name)}"${s.name === selected ? ' selected' : ''}>${escapeHtml(s.name)}</option>`
+        ).join('');
+        if (selected && !hasSelected) {
+          html += `<option value="${escapeHtml(selected)}" selected>${escapeHtml(selected)}</option>`;
+        }
+        return html;
+      }
+
+      function populateStatusSelects() {
+        const curFilter = filterStatus.value;
+        filterStatus.innerHTML = '<option value="">ทุกสถานะ</option>' +
+          statusFormats.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)}</option>`).join('');
+        if (statusFormats.some(s => s.name === curFilter)) filterStatus.value = curFilter;
+
+        const fieldStatusEl = document.getElementById('fieldStatus');
+        if (fieldStatusEl) {
+          const curField = fieldStatusEl.value;
+          fieldStatusEl.innerHTML = buildStatusOptionsHtml(curField || statusFormats[0].name);
+        }
+
+        const bulkSel = document.getElementById('bulkStatusSelect');
+        if (bulkSel) {
+          bulkSel.innerHTML = buildStatusOptionsHtml(statusFormats[0].name);
+        }
+
+        const badgeSt = document.getElementById('badgeStatusCount');
+        if (badgeSt) badgeSt.textContent = statusFormats.length;
+      }
+
+      function extractVillageSet(p) {
+        const set = new Set();
+        const sources = [p.m || '', p.tg || '', p.t || ''];
+        sources.forEach((src, idx) => {
+          if (!src || src === '-') return;
+          if (/1\s*-\s*(?:หมู่ที่\s*)?11/.test(src)) {
+            for (let i = 1; i <= 11; i++) set.add(String(i));
+          }
+          if (idx === 0) {
+            src.split(/[,/]/).forEach(part => {
+              const rangeMatch = part.trim().match(/^(\d+)\s*-\s*(\d+)$/);
+              if (rangeMatch) {
+                const a = parseInt(rangeMatch[1], 10);
+                const b = parseInt(rangeMatch[2], 10);
+                if (a <= b && b - a <= 20) {
+                  for (let i = a; i <= b; i++) set.add(String(i));
+                }
+              } else {
+                const numMatch = part.trim().match(/^(\d+)$/);
+                if (numMatch) set.add(numMatch[1]);
+              }
+            });
+          } else {
+            const listMatches = src.match(/หมู่(?:ที่)?\s*[\d,\s-]+/g);
+            if (listMatches) {
+              listMatches.forEach(seg => {
+                const rangeMatch = seg.match(/(\d+)\s*-\s*(\d+)/);
+                if (rangeMatch) {
+                  const a = parseInt(rangeMatch[1], 10);
+                  const b = parseInt(rangeMatch[2], 10);
+                  if (a <= b && b - a <= 20) {
+                    for (let i = a; i <= b; i++) set.add(String(i));
+                  }
+                }
+                const nums = seg.match(/\d+/g);
+                if (nums) nums.forEach(n => set.add(String(parseInt(n, 10))));
+              });
+            }
+          }
+        });
+        return set;
+      }
+
+      function projectMatchesVillage(p, targetMoo) {
+        if (!targetMoo) return true;
+        return extractVillageSet(p).has(String(targetMoo));
+      }
+
+      function populateFilters() {
+        const curYut = filterYut.value;
+        const curMoo = filterMoo.value;
+        const curAg = filterAgency.value;
+
+        const yuts = Array.from(new Set(projects.map(p => p.yut).filter(Boolean))).sort();
+        filterYut.innerHTML = '<option value="">ทุกยุทธศาสตร์</option>';
+        yuts.forEach(y => {
+          const opt = document.createElement('option');
+          opt.value = y;
+          opt.textContent = y;
+          filterYut.appendChild(opt);
+        });
+        if (yuts.includes(curYut)) filterYut.value = curYut;
+
+        const mooSet = new Set();
+        projects.forEach(p => {
+          extractVillageSet(p).forEach(m => mooSet.add(m));
+        });
+        const moos = Array.from(mooSet).sort((a, b) => Number(a) - Number(b));
+        filterMoo.innerHTML = '<option value="">ทุกหมู่บ้าน</option>';
+        moos.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = 'หมู่ที่ ' + m;
+          filterMoo.appendChild(opt);
+        });
+        if (moos.includes(curMoo)) filterMoo.value = curMoo;
+
+        const ags = Array.from(new Set(projects.map(p => p.ag).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'th'));
+        filterAgency.innerHTML = '<option value="">ทุกหน่วยงาน</option>';
+        ags.forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a;
+          opt.textContent = a;
+          filterAgency.appendChild(opt);
+        });
+        if (ags.includes(curAg)) filterAgency.value = curAg;
+      }
+
+      function getFilteredProjects() {
+        const q = searchInput.value.trim().toLowerCase();
+        const fYut = filterYut.value;
+        const fMoo = filterMoo.value;
+        const fAg = filterAgency.value;
+        const fSt = filterStatus.value;
+
+        return projects.filter(p => {
+          if (fYut && p.yut !== fYut) return false;
+          if (!projectMatchesVillage(p, fMoo)) return false;
+          if (fAg && p.ag !== fAg) return false;
+          if (fSt && p.st !== fSt) return false;
+          if (q) {
+            const hay = [p.t, p.o, p.tg, 'หมู่ที่ ' + p.m, p.yut, p.strat, p.plan, p.ag, p.oc].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function sortProjects(list) {
+        const { key, dir } = sortState;
+        const mult = dir === 'asc' ? 1 : -1;
+        return [...list].sort((a, b) => {
+          if (key === 'total') {
+            return (sumBudget(a.b) - sumBudget(b.b)) * mult;
+          }
+          if (key === 'm') {
+            const na = parseInt(a.m, 10);
+            const nb = parseInt(b.m, 10);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return (na - nb) * mult;
+          }
+          return String(a[key] ?? '').localeCompare(String(b[key] ?? ''), 'th') * mult;
+        });
+      }
+
+      function hasActiveFilters() {
+        return Boolean(searchInput.value.trim() || filterYut.value || filterMoo.value || filterAgency.value || filterStatus.value);
+      }
+
+      function render() {
+        populateStatusSelects();
+        populateFilters();
+        const filtered = sortProjects(getFilteredProjects());
+        const filtersOn = hasActiveFilters();
+
+        const totalFilteredBudget = filtered.reduce((acc, p) => acc + sumBudget(p.b), 0);
+        const infraCount = filtered.filter(p => p.yut.includes('โครงสร้างพื้นฐาน')).length;
+        const otherCount = filtered.length - infraCount;
+
+        statCount.textContent = filtered.length.toLocaleString('th-TH') + ' โครงการ';
+        statCountSub.textContent = 'จากทั้งหมด ' + projects.length.toLocaleString('th-TH') + ' โครงการ';
+        statBudget.textContent = formatCurrency(totalFilteredBudget) + ' บาท';
+        statSplit.textContent = infraCount + ' / ' + otherCount;
+
+        const engTotal = projects.filter(p => p.ag === 'กองช่าง' || (p.yut || '').includes('โครงสร้างพื้นฐาน')).length;
+        const badgeTotalEl = document.getElementById('badgeTotalCount');
+        const badgeEngEl = document.getElementById('badgeEngCount');
+        if (badgeTotalEl) badgeTotalEl.textContent = projects.length;
+        if (badgeEngEl) badgeEngEl.textContent = engTotal;
+
+        resultCount.innerHTML = 'แสดง <strong>' + filtered.length + '</strong> โครงการ' +
+          (projects.length !== filtered.length ? ' (จากทั้งหมด ' + projects.length + ' โครงการ)' : '');
+        btnClearFilters.style.display = filtersOn ? 'inline-flex' : 'none';
+
+        const activeMoo = filterMoo.value;
+        document.querySelectorAll('#villagePills .village-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.moo === activeMoo);
+        });
+
+        document.querySelectorAll('th.sortable').forEach(th => {
+          th.classList.remove('sorted-asc', 'sorted-desc');
+          const ind = th.querySelector('.sort-indicator');
+          if (th.dataset.sort === sortState.key) {
+            th.classList.add(sortState.dir === 'asc' ? 'sorted-asc' : 'sorted-desc');
+            ind.textContent = sortState.dir === 'asc' ? '▲' : '▼';
+          } else {
+            ind.textContent = '↕';
+          }
+        });
+
+        if (filtered.length === 0) {
+          tableContainer.style.display = 'none';
+          emptyState.style.display = 'block';
+          if (projects.length === 0) {
+            emptyTitle.textContent = 'ยังไม่มีข้อมูลโครงการ';
+            emptyDesc.textContent = 'กดปุ่มเพิ่มโครงการใหม่เพื่อเริ่มต้นบันทึกบัญชีโครงการแบบ ผ. ๐๒';
+            btnEmptyAction.textContent = '+ เพิ่มโครงการแรก';
+            btnEmptyAction.dataset.action = 'add';
+          } else {
+            emptyTitle.textContent = 'ไม่พบโครงการที่ตรงกับเงื่อนไข';
+            emptyDesc.textContent = 'ลองปรับเปลี่ยนคำค้นหาหรือตัวกรองเพื่อดูโครงการอื่น ๆ';
+            btnEmptyAction.textContent = 'ล้างตัวกรองทั้งหมด';
+            btnEmptyAction.dataset.action = 'clear';
+          }
+          return;
+        }
+
+        emptyState.style.display = 'none';
+        tableContainer.style.display = 'block';
+
+        tableBody.innerHTML = filtered.map((p, idx) => {
+          const total = sumBudget(p.b);
+          const isInfra = p.yut.includes('โครงสร้างพื้นฐาน');
+          const mNum = p.yut.match(/ประเด็นที่\s*(\d+)/);
+          const yutShort = mNum ? 'ประเด็นที่ ' + mNum[1] : p.yut;
+          return `
+            <tr>
+              <td style="color: var(--muted);">${idx + 1}</td>
+              <td>
+                <button type="button" class="project-title-btn" data-view="${escapeHtml(p.id)}" title="${escapeHtml(p.t)}">
+                  ${escapeHtml(p.t)}
+                </button>
+                ${p.tg ? `<div class="project-sub" title="${escapeHtml(p.tg)}">เป้าหมาย: ${escapeHtml(p.tg)}</div>` : ''}
+              </td>
+              <td><span class="yut-badge ${isInfra ? 'yut-1' : 'yut-5'}">${yutShort}</span></td>
+              <td>${p.m && p.m !== '-' ? 'หมู่ที่ ' + escapeHtml(p.m) : '-'}</td>
+              <td>${escapeHtml(p.ag || '-')}</td>
+              <td class="num-col" style="font-weight: 600;">${formatCurrency(total)}</td>
+              <td>
+                <select class="status-select ${getStatusClass(p.st)}" data-inline-status="${escapeHtml(p.id)}" aria-label="อัปเดตสถานะโครงการ">
+                  ${buildStatusOptionsHtml(p.st)}
+                </select>
+              </td>
+              <td class="actions-cell">
+                <div class="actions-group">
+                  <button type="button" class="btn btn-ghost btn-sm" data-view="${escapeHtml(p.id)}">ดู</button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-edit="${escapeHtml(p.id)}">แก้ไข</button>
+                  <button type="button" class="btn btn-ghost-danger btn-sm" data-delete="${escapeHtml(p.id)}">ลบ</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function openModal(el) { el.classList.add('open'); }
+      function closeModal(el) { el.classList.remove('open'); }
+
+      document.querySelectorAll('[data-close]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(document.getElementById(btn.dataset.close)));
+      });
+
+      [formModalBackdrop, detailModalBackdrop, deleteModalBackdrop].forEach(b => {
+        b.addEventListener('click', e => { if (e.target === b) closeModal(b); });
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') [formModalBackdrop, detailModalBackdrop, deleteModalBackdrop].forEach(closeModal);
+      });
+
+      function updateYearLabels(yrs) {
+        for (let i = 0; i < 5; i++) {
+          document.getElementById('lblB' + i).textContent = 'พ.ศ. ' + (yrs[i] || (2571 + i));
+        }
+      }
+
+      function resetValidation() {
+        ['wrapTitle', 'wrapMoo'].forEach(id => document.getElementById(id).classList.remove('has-error'));
+      }
+
+      function openAddModal() {
+        projectForm.reset();
+        resetValidation();
+        document.getElementById('fieldId').value = '';
+        document.getElementById('fieldYut').value = 'ยุทธศาสตร์ที่ 1 ด้านโครงสร้างพื้นฐาน';
+        document.getElementById('fieldStatus').value = 'บรรจุในแผนพัฒนา';
+        updateYearLabels(['2571', '2572', '2573', '2574', '2575']);
+        formModalTitle.textContent = 'เพิ่มโครงการใหม่ (แบบ ผ. ๐๒)';
+        openModal(formModalBackdrop);
+        document.getElementById('fieldTitle').focus();
+      }
+
+      function openEditModal(id) {
+        const p = projects.find(x => x.id === id);
+        if (!p) return;
+        resetValidation();
+        document.getElementById('fieldId').value = p.id;
+        document.getElementById('fieldTitle').value = p.t;
+        document.getElementById('fieldYut').value = p.yut;
+        document.getElementById('fieldMoo').value = p.m;
+        document.getElementById('fieldStrategy').value = p.strat || '';
+        document.getElementById('fieldPlan').value = p.plan || '';
+        document.getElementById('fieldObjective').value = p.o || '';
+        document.getElementById('fieldTarget').value = p.tg || '';
+        document.getElementById('fieldAgency').value = p.ag || '';
+        document.getElementById('fieldStatus').value = p.st || 'บรรจุในแผนพัฒนา';
+        document.getElementById('fieldOutcome').value = p.oc || '';
+        updateYearLabels(p.yrs || ['2571', '2572', '2573', '2574', '2575']);
+        for (let i = 0; i < 5; i++) {
+          document.getElementById('fieldB' + i).value = (p.b && p.b[i]) ? p.b[i] : 0;
+        }
+        formModalTitle.textContent = 'แก้ไขข้อมูลโครงการ (แบบ ผ. ๐๒)';
+        openModal(formModalBackdrop);
+        document.getElementById('fieldTitle').focus();
+      }
+
+      function openDetailModal(id) {
+        const p = projects.find(x => x.id === id);
+        if (!p) return;
+        activeDetailId = id;
+        const yrs = p.yrs || ['2571', '2572', '2573', '2574', '2575'];
+        const total = sumBudget(p.b);
+
+        detailModalBody.innerHTML = `
+          <div class="detail-list">
+            <div class="detail-item-full">
+              <div class="detail-label">ชื่อโครงการ</div>
+              <div class="detail-value" style="font-size: 17px; font-weight: 700; color: var(--crimson);">${escapeHtml(p.t)}</div>
+            </div>
+            <div>
+              <div class="detail-label">ยุทธศาสตร์</div>
+              <div class="detail-value">${escapeHtml(p.yut)}</div>
+            </div>
+            <div>
+              <div class="detail-label">หมู่ที่ / พื้นที่</div>
+              <div class="detail-value">${p.m && p.m !== '-' ? 'หมู่ที่ ' + escapeHtml(p.m) : '-'}</div>
+            </div>
+            <div class="detail-item-full">
+              <div class="detail-label">กลยุทธ์ / แผนงาน</div>
+              <div class="detail-value">${escapeHtml(p.strat || '-')} ${p.plan ? '— ' + escapeHtml(p.plan) : ''}</div>
+            </div>
+            <div>
+              <div class="detail-label">หน่วยงานรับผิดชอบ</div>
+              <div class="detail-value">${escapeHtml(p.ag || '-')}</div>
+            </div>
+            <div>
+              <div class="detail-label">สถานะโครงการ</div>
+              <div class="detail-value"><span class="status-pill ${getStatusClass(p.st)}">${escapeHtml(p.st)}</span></div>
+            </div>
+            <div class="detail-item-full">
+              <div class="detail-label">วัตถุประสงค์</div>
+              <div class="detail-box">${p.o ? escapeHtml(p.o) : '<span style="color:var(--muted)">ไม่ระบุ</span>'}</div>
+            </div>
+            <div class="detail-item-full">
+              <div class="detail-label">เป้าหมาย (ผลผลิตของโครงการ)</div>
+              <div class="detail-box">${p.tg ? escapeHtml(p.tg) : '<span style="color:var(--muted)">ไม่ระบุ</span>'}</div>
+            </div>
+            <div class="detail-item-full">
+              <div class="detail-label">งบประมาณรายปี (รวม 5 ปี: <strong>${formatCurrency(total)} บาท</strong>)</div>
+              <table class="budget-5yr-table">
+                <thead>
+                  <tr>
+                    ${yrs.map(y => `<th>พ.ศ. ${escapeHtml(y)}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    ${yrs.map((_, i) => `<td>${formatCurrency((p.b && p.b[i]) || 0)}</td>`).join('')}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="detail-item-full">
+              <div class="detail-label">ผลที่คาดว่าจะได้รับ</div>
+              <div class="detail-box">${p.oc ? escapeHtml(p.oc) : '<span style="color:var(--muted)">ไม่ระบุ</span>'}</div>
+            </div>
+            ${(p.ag === 'กองช่าง' || (p.yut || '').includes('โครงสร้างพื้นฐาน')) ? `
+            <div class="detail-item-full">
+              <div class="detail-label">พิกัดสถานที่ก่อสร้าง (START / FINISH)</div>
+              <div class="detail-box" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+                <div>
+                  ${p.coords && (p.coords.start || p.coords.finish) ? `
+                    <div><strong>START:</strong> ${p.coords.start ? `${p.coords.start.lat.toFixed(6)}, ${p.coords.start.lng.toFixed(6)}` : 'ยังไม่ระบุ'}</div>
+                    <div><strong>FINISH:</strong> ${p.coords.finish ? `${p.coords.finish.lat.toFixed(6)}, ${p.coords.finish.lng.toFixed(6)}` : 'ยังไม่ระบุ'}</div>
+                  ` : '<span style="color:var(--muted)">ยังไม่กำหนดพิกัด START / FINISH</span>'}
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnJumpToMap">กำหนดพิกัดบนแผนที่</button>
+              </div>
+            </div>
+            ` : ''}
+          </div>
+        `;
+        const jumpBtn = document.getElementById('btnJumpToMap');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            closeModal(detailModalBackdrop);
+            switchTab('map', p.id);
+          });
+        }
+        openModal(detailModalBackdrop);
+      }
+
+      function openDeleteModal(id) {
+        const p = projects.find(x => x.id === id);
+        if (!p) return;
+        pendingDeleteId = id;
+        deleteProjectName.textContent = p.t;
+        openModal(deleteModalBackdrop);
+      }
+
+      document.getElementById('fieldYut').addEventListener('change', (e) => {
+        if (!document.getElementById('fieldId').value) {
+          const isSocial = e.target.value.includes('พัฒนาสังคม');
+          updateYearLabels(isSocial ? ['2566', '2567', '2568', '2569', '2570'] : ['2571', '2572', '2573', '2574', '2575']);
+        }
+      });
+
+      projectForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        resetValidation();
+
+        const id = document.getElementById('fieldId').value;
+        const t = document.getElementById('fieldTitle').value.trim();
+        const m = document.getElementById('fieldMoo').value.trim();
+        const yut = document.getElementById('fieldYut').value;
+        const strat = document.getElementById('fieldStrategy').value.trim();
+        const plan = document.getElementById('fieldPlan').value.trim();
+        const o = document.getElementById('fieldObjective').value.trim();
+        const tg = document.getElementById('fieldTarget').value.trim();
+        const ag = document.getElementById('fieldAgency').value.trim();
+        const st = document.getElementById('fieldStatus').value;
+        const oc = document.getElementById('fieldOutcome').value.trim();
+        const b = [0, 1, 2, 3, 4].map(i => Math.max(0, Number(document.getElementById('fieldB' + i).value) || 0));
+
+        let valid = true;
+        if (!t) { document.getElementById('wrapTitle').classList.add('has-error'); valid = false; }
+        if (!m) { document.getElementById('wrapMoo').classList.add('has-error'); valid = false; }
+        if (!valid) return;
+
+        const existing = id ? projects.find(x => x.id === id) : null;
+        const yrs = existing ? existing.yrs : (yut.includes('พัฒนาสังคม') ? ['2566', '2567', '2568', '2569', '2570'] : ['2571', '2572', '2573', '2574', '2575']);
+
+        const record = {
+          id: id || ('p_' + Date.now()),
+          t, yut, m, strat, plan, o, tg, ag, st, oc, b, yrs,
+          coords: existing ? existing.coords : null,
+          note: existing ? (existing.note || '') : '',
+          stAt: (existing && existing.st === st) ? (existing.stAt || '') : new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })
+        };
+
+        if (id) {
+          const idx = projects.findIndex(x => x.id === id);
+          if (idx !== -1) projects[idx] = record;
+        } else {
+          projects.unshift(record);
+        }
+
+        saveProjects();
+        closeModal(formModalBackdrop);
+        render();
+      });
+
+      document.getElementById('btnAddNew').addEventListener('click', openAddModal);
+
+      function clearAllFilters() {
+        searchInput.value = '';
+        filterYut.value = '';
+        filterMoo.value = '';
+        filterAgency.value = '';
+        filterStatus.value = '';
+        render();
+      }
+
+      btnClearFilters.addEventListener('click', clearAllFilters);
+      btnEmptyAction.addEventListener('click', () => {
+        if (btnEmptyAction.dataset.action === 'clear') clearAllFilters();
+        else openAddModal();
+      });
+
+      [searchInput, filterYut, filterMoo, filterAgency, filterStatus].forEach(el => {
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+
+      document.getElementById('villagePills').addEventListener('click', (e) => {
+        const pill = e.target.closest('.village-pill');
+        if (!pill) return;
+        filterMoo.value = pill.dataset.moo || '';
+        render();
+      });
+
+      document.querySelectorAll('th.sortable').forEach(th => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (sortState.key === key) sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+          else { sortState.key = key; sortState.dir = 'asc'; }
+          render();
+        });
+      });
+
+      tableBody.addEventListener('click', (e) => {
+        const v = e.target.closest('[data-view]');
+        if (v) { openDetailModal(v.dataset.view); return; }
+        const ed = e.target.closest('[data-edit]');
+        if (ed) { openEditModal(ed.dataset.edit); return; }
+        const del = e.target.closest('[data-delete]');
+        if (del) { openDeleteModal(del.dataset.delete); }
+      });
+
+      document.getElementById('btnDetailEdit').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        closeModal(detailModalBackdrop);
+        openEditModal(activeDetailId);
+      });
+
+      document.getElementById('btnDetailDelete').addEventListener('click', () => {
+        if (!activeDetailId) return;
+        closeModal(detailModalBackdrop);
+        openDeleteModal(activeDetailId);
+      });
+
+      document.getElementById('btnConfirmDelete').addEventListener('click', () => {
+        if (!pendingDeleteId) return;
+        projects = projects.filter(x => x.id !== pendingDeleteId);
+        pendingDeleteId = null;
+        saveProjects();
+        closeModal(deleteModalBackdrop);
+        render();
+      });
+
+      // === Tab Navigation & Engineering Division Map (START / FINISH) ===
+      const btnTabTable = document.getElementById('btnTabTable');
+      const btnTabMap = document.getElementById('btnTabMap');
+      const tabTable = document.getElementById('tabTable');
+      const tabMap = document.getElementById('tabMap');
+
+      const mapSearchInput = document.getElementById('mapSearchInput');
+      const mapFilterMoo = document.getElementById('mapFilterMoo');
+      const mapFilterPinned = document.getElementById('mapFilterPinned');
+      const mapListCount = document.getElementById('mapListCount');
+      const mapProjectList = document.getElementById('mapProjectList');
+      const mapSelectedTitle = document.getElementById('mapSelectedTitle');
+      const mapSelectedMeta = document.getElementById('mapSelectedMeta');
+      const btnModeStart = document.getElementById('btnModeStart');
+      const btnModeFinish = document.getElementById('btnModeFinish');
+      const btnSaveCoords = document.getElementById('btnSaveCoords');
+      const btnClearStart = document.getElementById('btnClearStart');
+      const btnClearFinish = document.getElementById('btnClearFinish');
+      const inputStartLat = document.getElementById('inputStartLat');
+      const inputStartLng = document.getElementById('inputStartLng');
+      const inputFinishLat = document.getElementById('inputFinishLat');
+      const inputFinishLng = document.getElementById('inputFinishLng');
+      const mapDistanceInfo = document.getElementById('mapDistanceInfo');
+      const mapFallback = document.getElementById('mapFallback');
+
+      let activeTab = 'table';
+      let selectedMapProjectId = null;
+      let pinMode = 'start';
+      let draftStart = null;
+      let draftFinish = null;
+
+      let leafletMapInstance = null;
+      let startMarker = null;
+      let finishMarker = null;
+      let routePolyline = null;
+      let overviewLayer = null;
+
+      function getEngineeringProjects() {
+        return projects.filter(p => p.ag === 'กองช่าง' || (p.yut || '').includes('โครงสร้างพื้นฐาน'));
+      }
+
+      function isProjectPinned(p) {
+        return Boolean(p.coords && (p.coords.start || p.coords.finish));
+      }
+
+      function haversineMeters(a, b) {
+        if (!a || !b) return null;
+        const R = 6371000;
+        const toRad = deg => deg * Math.PI / 180;
+        const dLat = toRad(b.lat - a.lat);
+        const dLng = toRad(b.lng - a.lng);
+        const lat1 = toRad(a.lat);
+        const lat2 = toRad(b.lat);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(h));
+      }
+
+      function updateDistanceDisplay() {
+        const dist = haversineMeters(draftStart, draftFinish);
+        if (dist === null) {
+          mapDistanceInfo.innerHTML = 'ระยะทางแนวเส้นตรง (START → FINISH): <strong>-</strong>';
+        } else if (dist >= 1000) {
+          mapDistanceInfo.innerHTML = 'ระยะทางแนวเส้นตรง (START → FINISH): <strong>' + (dist / 1000).toFixed(2) + ' กิโลเมตร (' + Math.round(dist).toLocaleString('th-TH') + ' เมตร)</strong>';
+        } else {
+          mapDistanceInfo.innerHTML = 'ระยะทางแนวเส้นตรง (START → FINISH): <strong>' + Math.round(dist).toLocaleString('th-TH') + ' เมตร</strong>';
+        }
+      }
+
+      function setPinMode(mode) {
+        pinMode = mode;
+        btnModeStart.classList.toggle('active-start', mode === 'start');
+        btnModeFinish.classList.toggle('active-finish', mode === 'finish');
+      }
+
+      function makePinIcon(label, bgColor) {
+        return L.divIcon({
+          className: 'custom-pin-icon',
+          html: `<div style="background:${bgColor};color:#fff;font-weight:700;font-size:11px;padding:3px 7px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);white-space:nowrap;transform:translate(-50%,-50%);">${label}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+      }
+
+      function initLeafletMap() {
+        if (leafletMapInstance) return;
+        if (typeof L === 'undefined') {
+          mapFallback.style.display = 'block';
+          return;
+        }
+        mapFallback.style.display = 'none';
+        leafletMapInstance = L.map('leafletMap').setView([14.775, 102.185], 13);
+        L.tileLayer('about:invalid#zPythonSafez', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(leafletMapInstance);
+
+        overviewLayer = L.layerGroup().addTo(leafletMapInstance);
+
+        leafletMapInstance.on('click', (e) => {
+          if (!selectedMapProjectId) return;
+          const pt = { lat: Number(e.latlng.lat.toFixed(6)), lng: Number(e.latlng.lng.toFixed(6)) };
+          if (pinMode === 'start') {
+            draftStart = pt;
+            syncInputsFromDraft();
+            renderMapMarkers(false);
+            if (!draftFinish) setPinMode('finish');
+          } else {
+            draftFinish = pt;
+            syncInputsFromDraft();
+            renderMapMarkers(false);
+          }
+        });
+      }
+
+      function syncInputsFromDraft() {
+        inputStartLat.value = draftStart ? draftStart.lat : '';
+        inputStartLng.value = draftStart ? draftStart.lng : '';
+        inputFinishLat.value = draftFinish ? draftFinish.lat : '';
+        inputFinishLng.value = draftFinish ? draftFinish.lng : '';
+        updateDistanceDisplay();
+      }
+
+      function renderOverviewLayer() {
+        if (!overviewLayer || typeof L === 'undefined') return;
+        overviewLayer.clearLayers();
+        getEngineeringProjects().forEach(p => {
+          if (p.id === selectedMapProjectId || !isProjectPinned(p)) return;
+          const s = p.coords.start;
+          const f = p.coords.finish;
+          if (s && f) {
+            L.polyline([[s.lat, s.lng], [f.lat, f.lng]], { color: '#44546A', weight: 3, opacity: 0.55, dashArray: '5,5' })
+              .bindPopup(`<strong>${escapeHtml(p.t)}</strong><br>หมู่ที่ ${escapeHtml(p.m)}`)
+              .addTo(overviewLayer);
+          } else {
+            const pt = s || f;
+            L.circleMarker([pt.lat, pt.lng], { radius: 6, color: '#44546A', fillColor: '#4472C4', fillOpacity: 0.7 })
+              .bindPopup(`<strong>${escapeHtml(p.t)}</strong><br>หมู่ที่ ${escapeHtml(p.m)}`)
+              .addTo(overviewLayer);
+          }
+        });
+      }
+
+      function renderMapMarkers(fitView) {
+        renderOverviewLayer();
+        if (!leafletMapInstance || typeof L === 'undefined') return;
+
+        if (startMarker) { leafletMapInstance.removeLayer(startMarker); startMarker = null; }
+        if (finishMarker) { leafletMapInstance.removeLayer(finishMarker); finishMarker = null; }
+        if (routePolyline) { leafletMapInstance.removeLayer(routePolyline); routePolyline = null; }
+
+        if (draftStart) {
+          startMarker = L.marker([draftStart.lat, draftStart.lng], {
+            draggable: true,
+            icon: makePinIcon('START', '#15803d')
+          }).addTo(leafletMapInstance);
+          startMarker.on('dragend', () => {
+            const pos = startMarker.getLatLng();
+            draftStart = { lat: Number(pos.lat.toFixed(6)), lng: Number(pos.lng.toFixed(6)) };
+            syncInputsFromDraft();
+            if (routePolyline && draftFinish) {
+              routePolyline.setLatLngs([[draftStart.lat, draftStart.lng], [draftFinish.lat, draftFinish.lng]]);
+            }
+          });
+        }
+
+        if (draftFinish) {
+          finishMarker = L.marker([draftFinish.lat, draftFinish.lng], {
+            draggable: true,
+            icon: makePinIcon('FINISH', '#C00000')
+          }).addTo(leafletMapInstance);
+          finishMarker.on('dragend', () => {
+            const pos = finishMarker.getLatLng();
+            draftFinish = { lat: Number(pos.lat.toFixed(6)), lng: Number(pos.lng.toFixed(6)) };
+            syncInputsFromDraft();
+            if (routePolyline && draftStart) {
+              routePolyline.setLatLngs([[draftStart.lat, draftStart.lng], [draftFinish.lat, draftFinish.lng]]);
+            }
+          });
+        }
+
+        if (draftStart && draftFinish) {
+          routePolyline = L.polyline([[draftStart.lat, draftStart.lng], [draftFinish.lat, draftFinish.lng]], {
+            color: '#C00000',
+            weight: 4,
+            opacity: 0.85
+          }).addTo(leafletMapInstance);
+        }
+
+        if (fitView) {
+          if (draftStart && draftFinish) {
+            leafletMapInstance.fitBounds([[draftStart.lat, draftStart.lng], [draftFinish.lat, draftFinish.lng]], { padding: [50, 50], maxZoom: 16 });
+          } else if (draftStart || draftFinish) {
+            const pt = draftStart || draftFinish;
+            leafletMapInstance.setView([pt.lat, pt.lng], 16);
+          }
+        }
+      }
+
+      function selectMapProject(id) {
+        const p = projects.find(x => x.id === id);
+        if (!p) return;
+        selectedMapProjectId = id;
+        draftStart = p.coords && p.coords.start ? { ...p.coords.start } : null;
+        draftFinish = p.coords && p.coords.finish ? { ...p.coords.finish } : null;
+
+        mapSelectedTitle.textContent = p.t;
+        mapSelectedMeta.textContent = `หมู่ที่ ${p.m || '-'} • ${p.tg ? 'เป้าหมาย: ' + p.tg : (p.plan || p.yut)}`;
+        setPinMode(draftStart && !draftFinish ? 'finish' : 'start');
+        syncInputsFromDraft();
+        renderMapProjectList();
+        renderMapMarkers(true);
+      }
+
+      function renderMapProjectList() {
+        const q = mapSearchInput.value.trim().toLowerCase();
+        const fMoo = mapFilterMoo.value;
+        const fPinned = mapFilterPinned.value;
+
+        const list = getEngineeringProjects().filter(p => {
+          if (!projectMatchesVillage(p, fMoo)) return false;
+          const pinned = isProjectPinned(p);
+          if (fPinned === 'pinned' && !pinned) return false;
+          if (fPinned === 'unpinned' && pinned) return false;
+          if (q) {
+            const hay = [p.t, p.tg, 'หมู่ที่ ' + p.m, p.strat, p.plan].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        mapListCount.textContent = `แสดง ${list.length} โครงการ (กำหนดพิกัดแล้ว ${list.filter(isProjectPinned).length} โครงการ)`;
+
+        if (list.length === 0) {
+          mapProjectList.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);font-size:13.5px;">ไม่พบโครงการกองช่างที่ตรงกับเงื่อนไข</div>';
+          return;
+        }
+
+        if (!selectedMapProjectId || !list.some(p => p.id === selectedMapProjectId)) {
+          selectedMapProjectId = list[0].id;
+          const first = list[0];
+          draftStart = first.coords && first.coords.start ? { ...first.coords.start } : null;
+          draftFinish = first.coords && first.coords.finish ? { ...first.coords.finish } : null;
+          mapSelectedTitle.textContent = first.t;
+          mapSelectedMeta.textContent = `หมู่ที่ ${first.m || '-'} • ${first.tg ? 'เป้าหมาย: ' + first.tg : (first.plan || first.yut)}`;
+          syncInputsFromDraft();
+        }
+
+        mapProjectList.innerHTML = list.map(p => {
+          const pinned = isProjectPinned(p);
+          const isActive = p.id === selectedMapProjectId;
+          return `
+            <button type="button" class="map-proj-item ${isActive ? 'active' : ''}" data-map-proj="${escapeHtml(p.id)}">
+              <div class="map-proj-title">${escapeHtml(p.t)}</div>
+              <div class="map-proj-meta">
+                <span>${p.m && p.m !== '-' ? 'หมู่ที่ ' + escapeHtml(p.m) : '-'}</span>
+                <span class="coord-status ${pinned ? 'pinned' : 'unpinned'}">${pinned ? 'กำหนดพิกัดแล้ว' : 'ยังไม่กำหนดพิกัด'}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function switchTab(tab, focusProjectId) {
+        activeTab = tab;
+        btnTabTable.classList.toggle('active', tab === 'table');
+        btnTabMap.classList.toggle('active', tab === 'map');
+        const btnTabStatusEl = document.getElementById('btnTabStatus');
+        const tabStatusEl = document.getElementById('tabStatus');
+        if (btnTabStatusEl) btnTabStatusEl.classList.toggle('active', tab === 'status');
+
+        tabTable.style.display = tab === 'table' ? 'block' : 'none';
+        tabMap.style.display = tab === 'map' ? 'block' : 'none';
+        if (tabStatusEl) tabStatusEl.style.display = tab === 'status' ? 'block' : 'none';
+
+        if (tab === 'map') {
+          initLeafletMap();
+          if (focusProjectId) {
+            selectedMapProjectId = focusProjectId;
+          }
+          renderMapProjectList();
+          if (focusProjectId) {
+            selectMapProject(focusProjectId);
+          } else {
+            renderMapMarkers(true);
+          }
+          if (leafletMapInstance) {
+            setTimeout(() => leafletMapInstance.invalidateSize(), 60);
+          }
+        } else if (tab === 'status') {
+          renderStatusTab();
+        }
+      }
+
+      btnTabTable.addEventListener('click', () => switchTab('table'));
+      btnTabMap.addEventListener('click', () => switchTab('map'));
+
+      [mapSearchInput, mapFilterMoo, mapFilterPinned].forEach(el => {
+        el.addEventListener('input', renderMapProjectList);
+        el.addEventListener('change', renderMapProjectList);
+      });
+
+      mapProjectList.addEventListener('click', (e) => {
+        const item = e.target.closest('[data-map-proj]');
+        if (item) selectMapProject(item.dataset.mapProj);
+      });
+
+      btnModeStart.addEventListener('click', () => setPinMode('start'));
+      btnModeFinish.addEventListener('click', () => setPinMode('finish'));
+
+      btnClearStart.addEventListener('click', () => {
+        draftStart = null;
+        syncInputsFromDraft();
+        renderMapMarkers(false);
+        setPinMode('start');
+      });
+
+      btnClearFinish.addEventListener('click', () => {
+        draftFinish = null;
+        syncInputsFromDraft();
+        renderMapMarkers(false);
+        setPinMode('finish');
+      });
+
+      function onManualCoordInput() {
+        const sLat = parseFloat(inputStartLat.value);
+        const sLng = parseFloat(inputStartLng.value);
+        draftStart = (Number.isFinite(sLat) && Number.isFinite(sLng)) ? { lat: sLat, lng: sLng } : null;
+
+        const fLat = parseFloat(inputFinishLat.value);
+        const fLng = parseFloat(inputFinishLng.value);
+        draftFinish = (Number.isFinite(fLat) && Number.isFinite(fLng)) ? { lat: fLat, lng: fLng } : null;
+
+        updateDistanceDisplay();
+        renderMapMarkers(true);
+      }
+
+      [inputStartLat, inputStartLng, inputFinishLat, inputFinishLng].forEach(inp => {
+        inp.addEventListener('change', onManualCoordInput);
+      });
+
+      btnSaveCoords.addEventListener('click', () => {
+        if (!selectedMapProjectId) return;
+        const idx = projects.findIndex(x => x.id === selectedMapProjectId);
+        if (idx === -1) return;
+        projects[idx].coords = (draftStart || draftFinish) ? { start: draftStart, finish: draftFinish } : null;
+        saveProjects();
+        renderMapProjectList();
+        renderOverviewLayer();
+        const origText = btnSaveCoords.textContent;
+        btnSaveCoords.textContent = 'บันทึกแล้ว ✓';
+        setTimeout(() => { btnSaveCoords.textContent = origText; }, 1400);
+      });
+
+      // Inline status update from main table
+      tableBody.addEventListener('change', (e) => {
+        const sel = e.target.closest('[data-inline-status]');
+        if (!sel) return;
+        const p = projects.find(x => x.id === sel.dataset.inlineStatus);
+        if (!p) return;
+        p.st = sel.value;
+        p.stAt = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+        saveProjects();
+        render();
+      });
+
+      // === Tab 3: Status Format Configuration & Quick Status Update ===
+      const btnTabStatus = document.getElementById('btnTabStatus');
+      const statusFormatList = document.getElementById('statusFormatList');
+      const addStatusForm = document.getElementById('addStatusForm');
+      const newStatusName = document.getElementById('newStatusName');
+      const newStatusColor = document.getElementById('newStatusColor');
+      const statusSummaryStrip = document.getElementById('statusSummaryStrip');
+      const statusSearchInput = document.getElementById('statusSearchInput');
+      const statusFilterMoo = document.getElementById('statusFilterMoo');
+      const statusFilterYut = document.getElementById('statusFilterYut');
+      const statusUpdateCount = document.getElementById('statusUpdateCount');
+      const statusTableBody = document.getElementById('statusTableBody');
+      const chkSelectAllStatus = document.getElementById('chkSelectAllStatus');
+      const bulkBar = document.getElementById('bulkBar');
+      const bulkCount = document.getElementById('bulkCount');
+      const bulkStatusSelect = document.getElementById('bulkStatusSelect');
+      const btnBulkApply = document.getElementById('btnBulkApply');
+      const btnBulkClear = document.getElementById('btnBulkClear');
+
+      let activeStatusChip = '';
+      let selectedStatusIds = new Set();
+
+      if (btnTabStatus) {
+        btnTabStatus.addEventListener('click', () => switchTab('status'));
+      }
+
+      function renderStatusFormatList() {
+        if (!statusFormatList) return;
+        statusFormatList.innerHTML = statusFormats.map((sf, idx) => {
+          const count = projects.filter(p => p.st === sf.name).length;
+          return `
+            <div class="status-format-item">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <span class="status-pill ${sf.color}">${escapeHtml(sf.name)}</span>
+                <span style="font-size:12px;color:var(--muted);">(${count})</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <select class="select" data-sf-color="${idx}" aria-label="เปลี่ยนสีสถานะ" style="width:auto;padding:3px 6px;font-size:12px;">
+                  <option value="st-slate"${sf.color==='st-slate'?' selected':''}>เทา</option>
+                  <option value="st-navy"${sf.color==='st-navy'?' selected':''}>กรมท่า</option>
+                  <option value="st-blue"${sf.color==='st-blue'?' selected':''}>น้ำเงิน</option>
+                  <option value="st-orange"${sf.color==='st-orange'?' selected':''}>ส้ม</option>
+                  <option value="st-green"${sf.color==='st-green'?' selected':''}>เขียว</option>
+                  <option value="st-red"${sf.color==='st-red'?' selected':''}>แดง</option>
+                  <option value="st-purple"${sf.color==='st-purple'?' selected':''}>ม่วง</option>
+                </select>
+                ${statusFormats.length > 1 ? `<button type="button" class="btn btn-ghost-danger btn-sm" data-sf-del="${idx}" title="ลบสถานะ">ลบ</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStatusTab() {
+        populateStatusSelects();
+        renderStatusFormatList();
+
+        // Populate yut filter for status tab
+        if (statusFilterYut) {
+          const curY = statusFilterYut.value;
+          const yuts = Array.from(new Set(projects.map(p => p.yut).filter(Boolean))).sort();
+          statusFilterYut.innerHTML = '<option value="">ทุกประเด็นการพัฒนา</option>' +
+            yuts.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+          if (yuts.includes(curY)) statusFilterYut.value = curY;
+        }
+
+        // Summary chips
+        if (statusSummaryStrip) {
+          const allChip = `<button type="button" class="status-summary-chip ${activeStatusChip === '' ? 'active' : ''}" data-chip-st="">ทั้งหมด (${projects.length})</button>`;
+          const chips = statusFormats.map(sf => {
+            const cnt = projects.filter(p => p.st === sf.name).length;
+            return `<button type="button" class="status-summary-chip ${activeStatusChip === sf.name ? 'active' : ''}" data-chip-st="${escapeHtml(sf.name)}">
+              <span class="status-pill ${sf.color}" style="padding:1px 8px;font-size:11.5px;">${escapeHtml(sf.name)}</span>
+              <span>${cnt}</span>
+            </button>`;
+          }).join('');
+          statusSummaryStrip.innerHTML = allChip + chips;
+        }
+
+        const q = (statusSearchInput ? statusSearchInput.value : '').trim().toLowerCase();
+        const fMoo = statusFilterMoo ? statusFilterMoo.value : '';
+        const fYut = statusFilterYut ? statusFilterYut.value : '';
+
+        const list = projects.filter(p => {
+          if (activeStatusChip && p.st !== activeStatusChip) return false;
+          if (!projectMatchesVillage(p, fMoo)) return false;
+          if (fYut && p.yut !== fYut) return false;
+          if (q) {
+            const hay = [p.t, 'หมู่ที่ ' + p.m, p.ag, p.note || ''].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (statusUpdateCount) {
+          statusUpdateCount.textContent = `แสดง ${list.length} โครงการ (จากทั้งหมด ${projects.length} โครงการ)`;
+        }
+
+        if (bulkCount && bulkBar) {
+          bulkCount.textContent = selectedStatusIds.size;
+          bulkBar.classList.toggle('open', selectedStatusIds.size > 0);
+        }
+
+        if (chkSelectAllStatus) {
+          chkSelectAllStatus.checked = list.length > 0 && list.every(p => selectedStatusIds.has(p.id));
+        }
+
+        if (!statusTableBody) return;
+        if (list.length === 0) {
+          statusTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted);">ไม่พบโครงการที่ตรงกับเงื่อนไข</td></tr>';
+          return;
+        }
+
+        statusTableBody.innerHTML = list.map(p => `
+          <tr>
+            <td>
+              <input type="checkbox" data-st-chk="${escapeHtml(p.id)}" ${selectedStatusIds.has(p.id) ? 'checked' : ''} aria-label="เลือกโครงการ">
+            </td>
+            <td>
+              <div style="font-weight:600;color:var(--ink);">${escapeHtml(p.t)}</div>
+              <div style="font-size:12px;color:var(--muted);">
+                ${p.m && p.m !== '-' ? 'หมู่ที่ ' + escapeHtml(p.m) : '-'} • ${escapeHtml(p.ag || '-')}
+              </div>
+            </td>
+            <td>
+              <select class="status-select ${getStatusClass(p.st)}" data-st-row="${escapeHtml(p.id)}" aria-label="เปลี่ยนสถานะโครงการ">
+                ${buildStatusOptionsHtml(p.st)}
+              </select>
+            </td>
+            <td>
+              <input type="text" class="input" style="padding:5px 8px;font-size:13px;" data-st-note="${escapeHtml(p.id)}" value="${escapeHtml(p.note || '')}" placeholder="บันทึกหมายเหตุ/ความคืบหน้า...">
+            </td>
+            <td style="font-size:12.5px;color:var(--muted);white-space:nowrap;">
+              ${p.stAt ? escapeHtml(p.stAt) : '-'}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      if (addStatusForm) {
+        addStatusForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = newStatusName.value.trim();
+          if (!name) return;
+          if (!statusFormats.some(s => s.name === name)) {
+            statusFormats.push({ name, color: newStatusColor.value || 'st-blue' });
+            saveStatusFormats();
+          }
+          newStatusName.value = '';
+          render();
+          renderStatusTab();
+        });
+      }
+
+      if (statusFormatList) {
+        statusFormatList.addEventListener('change', (e) => {
+          const sel = e.target.closest('[data-sf-color]');
+          if (!sel) return;
+          const idx = parseInt(sel.dataset.sfColor, 10);
+          if (statusFormats[idx]) {
+            statusFormats[idx].color = sel.value;
+            saveStatusFormats();
+            render();
+            renderStatusTab();
+          }
+        });
+        statusFormatList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-sf-del]');
+          if (!btn || statusFormats.length <= 1) return;
+          const idx = parseInt(btn.dataset.sfDel, 10);
+          const removed = statusFormats[idx];
+          if (!removed) return;
+          statusFormats.splice(idx, 1);
+          const fallbackName = statusFormats[0].name;
+          projects.forEach(p => {
+            if (p.st === removed.name) p.st = fallbackName;
+          });
+          if (activeStatusChip === removed.name) activeStatusChip = '';
+          saveStatusFormats();
+          saveProjects();
+          render();
+          renderStatusTab();
+        });
+      }
+
+      if (statusSummaryStrip) {
+        statusSummaryStrip.addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-chip-st]');
+          if (!chip) return;
+          activeStatusChip = chip.dataset.chipSt || '';
+          renderStatusTab();
+        });
+      }
+
+      [statusSearchInput, statusFilterMoo, statusFilterYut].forEach(el => {
+        if (!el) return;
+        el.addEventListener('input', renderStatusTab);
+        el.addEventListener('change', renderStatusTab);
+      });
+
+      if (statusTableBody) {
+        statusTableBody.addEventListener('change', (e) => {
+          const chk = e.target.closest('[data-st-chk]');
+          if (chk) {
+            if (chk.checked) selectedStatusIds.add(chk.dataset.stChk);
+            else selectedStatusIds.delete(chk.dataset.stChk);
+            renderStatusTab();
+            return;
+          }
+          const sel = e.target.closest('[data-st-row]');
+          if (sel) {
+            const p = projects.find(x => x.id === sel.dataset.stRow);
+            if (!p) return;
+            p.st = sel.value;
+            p.stAt = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+            saveProjects();
+            render();
+            renderStatusTab();
+            return;
+          }
+          const noteInp = e.target.closest('[data-st-note]');
+          if (noteInp) {
+            const p = projects.find(x => x.id === noteInp.dataset.stNote);
+            if (!p) return;
+            p.note = noteInp.value.trim();
+            p.stAt = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+            saveProjects();
+            renderStatusTab();
+          }
+        });
+      }
+
+      if (chkSelectAllStatus) {
+        chkSelectAllStatus.addEventListener('change', () => {
+          const checkboxes = statusTableBody.querySelectorAll('[data-st-chk]');
+          checkboxes.forEach(c => {
+            if (chkSelectAllStatus.checked) selectedStatusIds.add(c.dataset.stChk);
+            else selectedStatusIds.delete(c.dataset.stChk);
+          });
+          renderStatusTab();
+        });
+      }
+
+      if (btnBulkApply) {
+        btnBulkApply.addEventListener('click', () => {
+          if (selectedStatusIds.size === 0) return;
+          const newSt = bulkStatusSelect.value;
+          const nowStr = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+          projects.forEach(p => {
+            if (selectedStatusIds.has(p.id)) {
+              p.st = newSt;
+              p.stAt = nowStr;
+            }
+          });
+          selectedStatusIds.clear();
+          saveProjects();
+          render();
+          renderStatusTab();
+        });
+      }
+
+      if (btnBulkClear) {
+        btnBulkClear.addEventListener('click', () => {
+          selectedStatusIds.clear();
+          renderStatusTab();
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
